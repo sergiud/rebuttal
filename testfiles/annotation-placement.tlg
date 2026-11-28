@@ -82,3 +82,8 @@ TEST 13: Break option of one type
 Addition broken: no
 Deletion broken: yes
 ============================================================
+============================================================
+TEST 14: Label without references
+============================================================
+Parentheses without references: omitted
+============================================================

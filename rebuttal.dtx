@@ -90,7 +90,7 @@
 %</driver>
 % \fi
 %
-% \CheckSum{815}
+% \CheckSum{817}
 %
 % \CharacterTable
 %  {Upper-case    \A\B\C\D\E\F\G\H\I\J\K\L\M\N\O\P\Q\R\S\T\U\V\W\X\Y\Z
@@ -746,13 +746,18 @@
 % \subsubsection{Annotations}
 %
 % \begin{macro}{\@@_reference:n}
+% \changes{v0.2.0}{2026-11-28}{Omit empty parentheses from labels of
+% annotations without references}
 % Typesets the label of an annotation of type |#1|. The label consists of the
 % uppercase initial of the type, the annotation number, and the references to
-% the comments the annotation stems from.
+% the comments the annotation stems from. Labels without references end with
+% the number.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_reference:n #1
   {
     \group_begin:
+      \exp_args:NNv \clist_set:Nn \l_@@_references_clist
+        { l_@@_#1_ref_tl }
       \tl_use:N \l_@@_reference_font_tl
       \begin { tabular } { @ { } c @ { } }
         \group_begin:
@@ -760,33 +765,34 @@
           \text_uppercase:n { \tl_head:n {#1} }
           \use:c { therebuttal#1 }
         \group_end:
-        \bool_if:cTF { l_@@_#1_ref_break_bool }
-          { \\ }
-          { \enspace }
-        \normalfont
+        \clist_if_empty:NF \l_@@_references_clist
+          {
+            \bool_if:cTF { l_@@_#1_ref_break_bool }
+              { \\ }
+              { \enspace }
+            \normalfont
 %    \end{macrocode}
 % Reset the color. TODO Allow modifying the color.
 %    \begin{macrocode}
-        \color { black }
-        ( \@@_references:n {#1} )
+            \color { black }
+            ( \@@_references: )
+          }
       \end { tabular }
     \group_end:
   }
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\@@_references:n}
+% \begin{macro}{\@@_references:}
 % \begin{macro}{\@@_reference_link:n}
-% Typesets the references of an annotation of type |#1| to the comments it
-% stems from, separated by commas. The labels are passed on unexpanded since
-% they may contain active characters, such as \textsf{babel} shorthands.
-% Hyperlinks of references are disabled using the |\ref*| command, which is
-% available only if \textsf{hyperref} is loaded.
+% Typesets the references of an annotation to the comments it stems from,
+% separated by commas. The labels are passed on unexpanded since they may
+% contain active characters, such as \textsf{babel} shorthands. Hyperlinks of
+% references are disabled using the |\ref*| command, which is available only if
+% \textsf{hyperref} is loaded.
 %    \begin{macrocode}
-\cs_new_protected:Npn \@@_references:n #1
+\cs_new_protected:Npn \@@_references:
   {
-    \exp_args:NNv \clist_set:Nn \l_@@_references_clist
-      { l_@@_#1_ref_tl }
     \seq_clear:N \l_@@_references_seq
     \clist_map_inline:Nn \l_@@_references_clist
       {

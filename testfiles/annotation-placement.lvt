@@ -134,4 +134,16 @@
   \endgroup
 }
 
+% Labels without references omit the parentheses that enclose the references.
+% Hence, they are narrower than labels whose references are empty.
+\TEST{Label without references}{%
+  \begingroup
+    \renewcommand\ref[1]{}%
+    \setbox0=\hbox{\addition[inline]{added}}%
+    \setbox2=\hbox{\addition[inline,ref=c:x]{added}}%
+    \TYPE{Parentheses without references:
+      \ifdim\wd0<\wd2 omitted\else typeset\fi}%
+  \endgroup
+}
+
 \END
