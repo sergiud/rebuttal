@@ -17,17 +17,16 @@ function examples_destdir()
 end
 
 function typeset_example(fn)
-    typesetexe = ''
     local texfn = unpackdir .. '/' .. fn
 
-    result = runcmd(string.format("latexmk -pdf -cd '%s'", texfn))
-    if not result == 0 then return result end
+    local result = runcmd(string.format("latexmk -pdf -cd '%s'", texfn))
+    if result ~= 0 then return result end
 
-    local pdffn = string.gsub(fn, '.tex$', '.pdf', 1)
+    local pdffn = string.gsub(fn, '%.tex$', '.pdf', 1)
 
     local destdir = examples_destdir()
     result = mkdir(destdir)
-    if not result == 0 then return result end
+    if result ~= 0 then return result end
 
     return cp(pdffn, unpackdir, destdir)
 end
