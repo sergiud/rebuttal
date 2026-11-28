@@ -80,7 +80,7 @@
 %</driver>
 % \fi
 %
-% \CheckSum{952}
+% \CheckSum{942}
 %
 % \CharacterTable
 %  {Upper-case    \A\B\C\D\E\F\G\H\I\J\K\L\M\N\O\P\Q\R\S\T\U\V\W\X\Y\Z
@@ -1208,19 +1208,6 @@
   \let\endcomment\@undefined
   \newenvironment{comment}{%
     \rebuttal@incbookmarklevel
-    \apptocmd\@item{%
-      \ifx\currentpdfbookmark\@undefined\else
-        \currentpdfbookmark
-          {\rebuttal@commentbookmark~\therebuttalcomment}%
-          {rebuttalcomment.\therebuttalcomment}%
-      \fi
-    }{%
-      \PackageInfo{rebuttal}{The \string\@item\space command was
-        patched to provide comment bookmarks.}%
-    }{%
-      \PackageWarning{rebuttal}{Failed to patch the \string\@item\space
-        command. Bookmarks may not be displayed correctly.}%
-    }%
 %    \end{macrocode}
 % Prevent answers from being placed within a comment by undefining the |answer|
 % environment.
@@ -1234,6 +1221,17 @@
     [%
       \therebuttalcomment
     ]%
+%    \end{macrocode}
+% \changes{v0.2.0}{2026-11-28}{Fixed duplicate comment bookmarks of lists
+% within comments}
+% The bookmark of the comment follows its item. Items of lists within the
+% comment add no bookmarks.
+%    \begin{macrocode}
+    \ifx\currentpdfbookmark\@undefined\else
+      \currentpdfbookmark
+        {\rebuttal@commentbookmark~\therebuttalcomment}%
+        {rebuttalcomment.\therebuttalcomment}%
+    \fi
     \begingroup
     \rebuttal@commentfont
     \let\makelabel\rebuttal@oldmakelabel

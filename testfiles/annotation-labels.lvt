@@ -1,0 +1,56 @@
+% SPDX-FileCopyrightText: 2026 Sergiu Deitsch
+% SPDX-License-Identifier: LPPL-1.3c+
+
+\input{regression-test}
+
+\documentclass{article}
+% Fonts with the same metrics in all engines.
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{rebuttal}
+
+% Report the dimensions of every label in the margin instead of placing it.
+\renewcommand\todo[2][]{%
+  \setbox0=\hbox{#2}%
+  \TYPE{Label: width \the\wd0, height \the\ht0, depth \the\dp0}%
+}
+
+\begin{document}
+\START
+
+\begin{rebuttal}
+  \begin{comment}
+    \label{c:first}
+    Comment
+  \end{comment}
+  \begin{comment}
+    \label{c:second}
+    Comment
+  \end{comment}
+\end{rebuttal}
+
+\TEST{Without references}{%
+  Text \addition{added}.
+}
+
+\TEST{Single reference}{%
+  Text \deletion[ref=c:first]{deleted}.
+}
+
+\TEST{Multiple references}{%
+  Text \change[ref={c:first,c:second}]{old}{new}.
+}
+
+\TEST{Multiple references below the number}{%
+  Text \change[ref={c:first,c:second},break]{old}{new}.
+}
+
+\TEST{Font}{%
+  \rebuttalset{reference/font=\normalsize}%
+  Text \addition[ref=c:first]{added}.
+}
+
+% Unlike \END, \end{document} ships out the page with the labels of the
+% comments. Its messages differ between engines and are therefore omitted.
+\OMIT
+\end{document}

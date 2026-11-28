@@ -9,6 +9,9 @@ demofiles = {'??-*.tex'}
 docfiles = {'rebuttal.tex'}
 typesetfiles = {'rebuttal.dtx', '??-*.tex'}
 
+-- References and totals are read from the auxiliary file of the previous run.
+checkruns = 2
+
 function examples_destdir()
     return ctandir .. '/' .. module .. '/examples'
 end

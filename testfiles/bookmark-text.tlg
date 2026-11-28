@@ -1,0 +1,36 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: Default texts
+============================================================
+Bookmark: Reviewer (level 0)
+Bookmark: Comment 1.1 (level 1)
+Bookmark: Answer to 1.1 (level 2)
+============================================================
+============================================================
+TEST 2: Custom texts
+============================================================
+Bookmark: Editor (level 0)
+Bookmark: Remark 2.1 (level 1)
+Bookmark: Reply to 2.1 (level 2)
+============================================================
+============================================================
+TEST 3: Rebuttal without title
+============================================================
+Bookmark: Comment 3.1 (level 1)
+============================================================
+============================================================
+TEST 4: List within comment
+============================================================
+Bookmark: Comment 4.1 (level 1)
+============================================================
+============================================================
+TEST 5: Annotated section title
+============================================================
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <5> on input line ....
+Package hyperref Info: bookmark level for unknown todo defaults to 0 on input line ....
+LaTeX Warning: Marginpar on page 1 moved.
+LaTeX Warning: Marginpar on page 1 moved.
+Bookmark: Results and Runtime new (level 1)
+============================================================

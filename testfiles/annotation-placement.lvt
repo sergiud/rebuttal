@@ -1,0 +1,109 @@
+% SPDX-FileCopyrightText: 2026 Sergiu Deitsch
+% SPDX-License-Identifier: LPPL-1.3c+
+
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{rebuttal}
+
+% Report every margin note instead of placing it. Annotation labels that do
+% not report a margin note are placed inline.
+\renewcommand\todo[2][]{\TYPE{Margin note}}
+
+\newcommand\showcounters[1]{%
+  \TYPE{#1: total \arabic{rebuttalchanges},
+    additions \arabic{rebuttaladdition},
+    deletions \arabic{rebuttaldeletion},
+    changes \arabic{rebuttalchange}}%
+}
+
+\begin{document}
+\START
+
+\TEST{Paragraph}{%
+  Text \addition{added} \deletion{deleted} \change{old}{new}.
+  \showcounters{Paragraph}%
+}
+
+\TEST{Inline option}{%
+  Text \addition[inline]{added}.
+  \showcounters{Inline option}%
+}
+
+\TEST{Minipage}{%
+  \noindent
+  \begin{minipage}{.5\linewidth}
+    Text \addition{added}.
+  \end{minipage}%
+  \showcounters{Minipage}%
+}
+
+\TEST{Footnote}{%
+  Text\footnote{Note \deletion{deleted}.}.
+  \showcounters{Footnote}%
+}
+
+\TEST{Box}{%
+  \mbox{\change{old}{new}}%
+  \showcounters{Box}%
+}
+
+\TEST{Table cell}{%
+  \begin{tabular}{l}
+    \addition{added} \\
+  \end{tabular}%
+  \showcounters{Table cell}%
+}
+
+% The caption spans several lines and is therefore typeset twice, once to
+% measure it and once more to break it into lines. Each annotation must be
+% numbered only once nonetheless.
+% Unlike a table cell of type l, a paragraph cell is no inner box.
+\TEST{Paragraph cell}{%
+  \begin{tabular}{p{3cm}}
+    Text \addition{added} \\
+  \end{tabular}%
+  \showcounters{Paragraph cell}%
+}
+
+\TEST{Float and caption}{%
+  \begin{figure}
+    \addition{added}
+    \caption{Caption \addition{added} \change{old}{new}. The caption
+      continues with more text than fits into a single line.}
+  \end{figure}%
+  \showcounters{Float and caption}%
+}
+
+\TEST{Caption without annotation}{%
+  \begin{figure}
+    \caption{Caption}
+  \end{figure}%
+  \showcounters{Caption without annotation}%
+}
+
+\TEST{Disabled annotations}{%
+  \begingroup
+    \rebuttalset{marked=false}%
+    Text \addition{added} \deletion{deleted} \change{old}{new}.
+    \addition{First paragraph.\par Second paragraph.}
+    \showcounters{Disabled}%
+  \endgroup
+  Text \addition{added}.
+  \showcounters{Enabled again}%
+}
+
+\TEST{Environments}{%
+  \begin{additionenv}
+    Text.
+  \end{additionenv}
+  \begin{deletionenv}[inline]
+    Text.
+  \end{deletionenv}
+  \begin{changeenv}{old}
+    Text.
+  \end{changeenv}
+  \showcounters{Environments}%
+}
+
+\END

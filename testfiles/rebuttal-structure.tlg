@@ -1,0 +1,91 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: Hooks
+============================================================
+Begin
+Body
+[1
+]
+End
+============================================================
+============================================================
+TEST 2: Columns
+============================================================
+Before: two columns
+Within: one column
+[2
+]
+After: two columns
+============================================================
+============================================================
+TEST 3: Numbering
+============================================================
+Comment 3.1
+Answer 3.1
+Comment 3.2
+[3
+]
+Comment 4.1
+[4
+]
+Total: 5
+============================================================
+============================================================
+TEST 4: Answer label
+============================================================
+Answer label
+[5
+]
+Current label:
+Answer label
+============================================================
+============================================================
+TEST 5: Undefined totals
+============================================================
+LaTeX Warning: Reference \rebuttaltotalcomments on page 6 undefined on input line ....
+LaTeX Warning: Reference \rebuttaltotalchanges on page 6 undefined on input line ....
+Placeholders typeset
+============================================================
+============================================================
+TEST 6: Answer within comment
+============================================================
+! LaTeX Error: Environment answer undefined.
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+l. ...}
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+! LaTeX Error: \begin{comment} on input line ... ended by \end{answer}.
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+l. ...}
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+[6
+]
+============================================================
+============================================================
+TEST 7: Comment outside rebuttal
+============================================================
+! LaTeX Error: Environment comment undefined.
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+l. ...}
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+! LaTeX Error: \begin{document} ended by \end{comment}.
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+l. ...}
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+============================================================

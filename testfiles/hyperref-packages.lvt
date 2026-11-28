@@ -1,0 +1,40 @@
+% SPDX-FileCopyrightText: 2026 Sergiu Deitsch
+% SPDX-License-Identifier: LPPL-1.3c+
+
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{rebuttal}
+\usepackage{hyperref}
+
+% Count the warnings of hyperref about options that have already been used,
+% which are issued before \START.
+\makeatletter
+\newcount\hyperrefwarnings
+\let\originalPackageWarning\PackageWarning
+\renewcommand\PackageWarning[2]{%
+  \def\warningpackage{#1}%
+  \def\hyperrefpackage{hyperref}%
+  \ifx\warningpackage\hyperrefpackage
+    \in@{has already been used}{#2}%
+    \ifin@
+      \global\advance\hyperrefwarnings\@ne
+    \fi
+  \fi
+  \originalPackageWarning{#1}{#2}%
+}
+\makeatother
+
+\begin{document}
+\START
+
+% pdfcomment, which provides tooltips, is loaded at the beginning of the
+% document. It must neither load the obsolete soulutf8 package nor cause
+% hyperref to warn about the driver option.
+\TEST{Packages loaded for hyperref}{%
+  \TYPE{pdfcomment \csname @ifpackageloaded\endcsname{pdfcomment}{loaded}{missing}}%
+  \TYPE{soulutf8 \csname @ifpackageloaded\endcsname{soulutf8}{loaded}{not loaded}}%
+  \TYPE{Warnings of hyperref about used options: \the\hyperrefwarnings}%
+}
+
+\END

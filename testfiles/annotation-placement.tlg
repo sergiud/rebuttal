@@ -1,0 +1,72 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: Paragraph
+============================================================
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <5> on input line ....
+Margin note
+Margin note
+Margin note
+Paragraph: total 3, additions 1, deletions 1, changes 1
+============================================================
+============================================================
+TEST 2: Inline option
+============================================================
+Inline option: total 4, additions 2, deletions 1, changes 1
+============================================================
+============================================================
+TEST 3: Minipage
+============================================================
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <7> on input line ....
+Minipage: total 5, additions 3, deletions 1, changes 1
+============================================================
+============================================================
+TEST 4: Footnote
+============================================================
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <8> on input line ....
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <6> on input line ....
+Footnote: total 6, additions 3, deletions 2, changes 1
+============================================================
+============================================================
+TEST 5: Box
+============================================================
+Box: total 7, additions 3, deletions 2, changes 2
+============================================================
+============================================================
+TEST 6: Table cell
+============================================================
+Table cell: total 8, additions 4, deletions 2, changes 2
+============================================================
+============================================================
+TEST 7: Paragraph cell
+============================================================
+Paragraph cell: total 9, additions 5, deletions 2, changes 2
+============================================================
+============================================================
+TEST 8: Float and caption
+============================================================
+Float and caption: total 12, additions 7, deletions 2, changes 3
+============================================================
+============================================================
+TEST 9: Caption without annotation
+============================================================
+Caption without annotation: total 12, additions 7, deletions 2, changes 3
+============================================================
+============================================================
+TEST 10: Disabled annotations
+============================================================
+Disabled: total 12, additions 7, deletions 2, changes 3
+Margin note
+Enabled again: total 13, additions 8, deletions 2, changes 3
+============================================================
+============================================================
+TEST 11: Environments
+============================================================
+Margin note
+Margin note
+Environments: total 16, additions 9, deletions 3, changes 4
+============================================================

@@ -1,0 +1,77 @@
+% SPDX-FileCopyrightText: 2026 Sergiu Deitsch
+% SPDX-License-Identifier: LPPL-1.3c+
+
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{rebuttal}
+\usepackage{hyperref}
+\usepackage{bookmark}
+
+\hypersetup{pdfencoding=pdfdoc}
+
+\makeatletter
+\bookmarksetup{%
+  addtohook={%
+    \pdfstringdef\bookmarktext{\bookmark@text}%
+    \TYPE{Bookmark: \bookmarktext\space(level \bookmark@level)}%
+  },
+}
+\makeatother
+
+\begin{document}
+\START
+
+\TEST{Default texts}{%
+  \begin{rebuttal}[Reviewer]
+    \begin{comment}
+      Comment
+    \end{comment}
+    \begin{answer}
+      Answer
+    \end{answer}
+  \end{rebuttal}
+}
+
+\TEST{Custom texts}{%
+  \rebuttalset{
+    comment/bookmark=Remark,
+    answer/bookmark=Reply to,
+  }%
+  \begin{rebuttal}[Editor]
+    \begin{comment}
+      Comment
+    \end{comment}
+    \begin{answer}
+      Answer
+    \end{answer}
+  \end{rebuttal}
+}
+
+\TEST{Rebuttal without title}{%
+  \begin{rebuttal}
+    \begin{comment}
+      Comment
+    \end{comment}
+  \end{rebuttal}
+}
+
+% Items of a list within a comment must not add bookmarks of the comment.
+\TEST{List within comment}{%
+  \begin{rebuttal}
+    \begin{comment}
+      Comment
+      \begin{itemize}
+        \item One
+        \item Two
+      \end{itemize}
+    \end{comment}
+  \end{rebuttal}
+}
+
+\TEST{Annotated section title}{%
+  \section{Results \addition{and Runtime}\deletion{removed}
+    \change{old}{new}}
+}
+
+\END

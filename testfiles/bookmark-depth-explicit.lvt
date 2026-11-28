@@ -4,6 +4,7 @@
 \input{regression-test}
 
 \documentclass{article}
+\usepackage{etoolbox}
 \usepackage{rebuttal}
 \usepackage[bookmarksdepth=3]{hyperref}
 

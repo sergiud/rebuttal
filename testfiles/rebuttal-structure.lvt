@@ -1,0 +1,102 @@
+% SPDX-FileCopyrightText: 2026 Sergiu Deitsch
+% SPDX-License-Identifier: LPPL-1.3c+
+
+\input{regression-test}
+
+\documentclass[twocolumn]{article}
+\usepackage{rebuttal}
+
+\makeatletter
+\newcommand\showcolumns[1]{%
+  \TYPE{#1: \if@twocolumn two columns\else one column\fi}%
+}
+\makeatother
+
+\begin{document}
+\START
+
+\TEST{Hooks}{%
+  \rebuttalset{
+    execute on begin=\TYPE{Begin},
+    execute on end=\TYPE{End},
+  }%
+  \begin{rebuttal}
+    \begin{comment}
+      \TYPE{Body}%
+      Comment
+    \end{comment}
+  \end{rebuttal}
+}
+
+\TEST{Columns}{%
+  \showcolumns{Before}%
+  \begin{rebuttal}
+    \begin{comment}
+      \showcolumns{Within}%
+      Comment
+    \end{comment}
+  \end{rebuttal}
+  \showcolumns{After}%
+}
+
+\TEST{Numbering}{%
+  \begin{rebuttal}
+    \begin{comment}
+      \TYPE{Comment \therebuttalcomment}%
+      Text
+    \end{comment}
+    \begin{answer}
+      \TYPE{Answer \therebuttalanswer}%
+      Text
+    \end{answer}
+    \begin{comment}
+      \TYPE{Comment \therebuttalcomment}%
+      Text
+    \end{comment}
+  \end{rebuttal}
+  \begin{rebuttal}
+    \begin{comment}
+      \TYPE{Comment \therebuttalcomment}%
+      Text
+    \end{comment}
+  \end{rebuttal}
+  \TYPE{Total: \arabic{rebuttalcomments}}%
+}
+
+\TEST{Answer label}{%
+  \rebuttalset{answer/label=\TYPE{Answer label}}%
+  \begin{rebuttal}
+    \begin{comment}
+      Comment
+    \end{comment}
+    \begin{answer}
+      Answer
+    \end{answer}
+  \end{rebuttal}
+  \TYPE{Current label:}\rebuttalanswerlabel
+}
+
+% \END does not write the totals to the auxiliary file. Hence, they remain
+% undefined.
+\TEST{Undefined totals}{%
+  \setbox0=\hbox{\rebuttaltotalcomments\rebuttaltotalchanges}%
+  \TYPE{Placeholders \ifdim\wd0>0pt typeset\else empty\fi}%
+}
+
+\TEST{Answer within comment}{%
+  \begin{rebuttal}
+    \begin{comment}
+      Comment
+      \begin{answer}
+      \end{answer}
+    \end{comment}
+  \end{rebuttal}
+}
+
+\TEST{Comment outside rebuttal}{%
+  \begin{comment}
+    Comment
+  \end{comment}
+}
+
+\END

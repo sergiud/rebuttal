@@ -1,0 +1,116 @@
+% SPDX-FileCopyrightText: 2026 Sergiu Deitsch
+% SPDX-License-Identifier: LPPL-1.3c+
+
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{rebuttal}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{refcount}
+
+\hypersetup{pdfencoding=pdfdoc}
+
+\pagestyle{headings}
+
+\newcommand\showref[1]{\TYPE{#1: \getrefnumber{#1}}}
+\newcommand\showanchor[1]{%
+  \TYPE{#1: anchor \getrefbykeydefault{#1}{anchor}{}}%
+}
+
+\begin{document}
+\START
+
+\TEST{Names for cleveref}{%
+  \TYPE{\csname cref@rebuttaladdition@name\endcsname,
+    \csname cref@rebuttaldeletion@name@plural\endcsname,
+    \csname cref@rebuttalchange@name\endcsname,
+    \csname Cref@rebuttalcomment@name\endcsname,
+    \csname Cref@rebuttalanswer@name@plural\endcsname}%
+}
+
+% The written form typesets the annotated text without options so that list
+% entries are neither numbered nor labeled again.
+\TEST{Written form}{%
+  \csname protected@edef\endcsname\written{%
+    \addition[label=a:written]{new}
+    \deletion[ref=c:x]{old}
+    \change[inline]{old}{new}%
+  }%
+  \TYPE{\meaning\written}%
+}
+
+\TEST{PDF string}{%
+  \pdfstringdef\bookmarktext{%
+    Text \addition[label=a:pdf]{added}\deletion{deleted}
+    \change{old}{new}%
+  }%
+  \TYPE{\bookmarktext}%
+}
+
+\TEST{Labels}{%
+  \begin{rebuttal}[Reviewer]
+    \begin{comment}
+      \label{c:first}
+      Comment
+    \end{comment}
+    \begin{answer}
+      \label{an:first}
+      Answer
+    \end{answer}
+    \begin{comment}
+      \label{c:second}
+      Comment
+    \end{comment}
+  \end{rebuttal}
+  Text \addition[label=a:first,ref=c:first]{added}
+  \deletion[label=d:first,ref={c:first,c:second}]{deleted}
+  \change[label=ch:first,ref=c:second]{old}{new}
+  \addition[label=a:second]{added}.
+  \showref{c:first}%
+  \showanchor{c:first}%
+  \showref{an:first}%
+  \showanchor{an:first}%
+  \showref{c:second}%
+  \showref{a:first}%
+  \showref{d:first}%
+  \showref{ch:first}%
+  \showref{a:second}%
+}
+
+% The label following an annotated caption refers to the figure rather than to
+% the annotation. The caption spans several lines and is therefore typeset twice,
+% once to measure it and once more to break it into lines.
+\TEST{Label after caption}{%
+  \begin{figure}
+    \caption{Caption \addition[label=a:caption]{added}. The caption continues
+      with more text than fits into a single line.}
+    \label{fig:caption}
+  \end{figure}%
+  \showref{fig:caption}%
+  \showanchor{fig:caption}%
+  \showref{a:caption}%
+  \showanchor{a:caption}%
+}
+
+% Annotations in section titles are numbered once although the title appears
+% in the table of contents and the running head as well.
+\TEST{Section title}{%
+  \tableofcontents
+  \section{Results \addition[label=a:section]{and Runtime}}
+  \showref{a:section}%
+  Text.
+  \clearpage
+  \TYPE{Changes: \arabic{rebuttalchanges}}%
+}
+
+% The totals are read from the auxiliary file of the previous run.
+\TEST{Totals}{%
+  \TYPE{\meaning\rebuttaltotalcomments}%
+  \TYPE{\meaning\rebuttaltotalchanges}%
+}
+
+% Unlike \END, \end{document} writes the totals to the auxiliary file. Its
+% messages differ between engines and are therefore omitted.
+\OMIT
+\end{document}

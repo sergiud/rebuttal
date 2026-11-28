@@ -1,0 +1,37 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: Without references
+============================================================
+LaTeX Font Info:    Trying to load font information for OT1+lmr on input line ....
+LaTeX Font Info:    Trying to load font information for OML+lmm on input line ....
+LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line ....
+LaTeX Font Info:    Trying to load font information for OMX+lmex on input line ....
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <5> on input line ....
+Label: width 18.56949pt, height 4.25pt, depth 1.75pt
+============================================================
+============================================================
+TEST 2: Single reference
+============================================================
+Label: width 27.50748pt, height 4.25pt, depth 1.75pt
+============================================================
+============================================================
+TEST 3: Multiple references
+============================================================
+Label: width 39.19096pt, height 4.25pt, depth 1.75pt
+============================================================
+============================================================
+TEST 4: Multiple references below the number
+============================================================
+Label: width 26.20499pt, height 7.25pt, depth 4.75pt
+============================================================
+============================================================
+TEST 5: Font
+============================================================
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <10> on input line ....
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <7> on input line ....
+Label: width 38.05579pt, height 8.5pt, depth 3.5pt
+============================================================

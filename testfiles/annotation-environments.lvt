@@ -1,0 +1,50 @@
+% SPDX-FileCopyrightText: 2026 Sergiu Deitsch
+% SPDX-License-Identifier: LPPL-1.3c+
+
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{rebuttal}
+
+\newcommand\comparewidths[1]{%
+  \setbox2=\hbox{ABC}%
+  \TYPE{#1: \ifdim\wd0=\wd2 same width as ABC\else
+    width \the\wd0\space instead of \the\wd2\fi}%
+}
+
+\begin{document}
+\START
+
+% Spaces around the body and after the end of an environment are removed.
+% Disabled annotations typeset the bare text, so that its width can be
+% compared with the text without spaces.
+\TEST{Spaces}{%
+  \rebuttalset{marked=false}%
+  \setbox0=\hbox{A\begin{additionenv} B \end{additionenv} C}%
+  \comparewidths{Addition}%
+  \setbox0=\hbox{A\begin{changeenv}{X} B \end{changeenv} C}%
+  \comparewidths{Change}%
+  \setbox0=\hbox{AB\begin{deletionenv} X \end{deletionenv} C}%
+  \comparewidths{Deletion}%
+}
+
+\TEST{Paragraphs}{%
+  \begin{additionenv}[inline]
+    First paragraph.
+
+    Second paragraph.
+  \end{additionenv}
+  \begin{changeenv}[inline]{Old}
+    First paragraph.
+
+    Second paragraph.
+  \end{changeenv}
+  \begin{deletionenv}[inline]
+    First paragraph.
+
+    Second paragraph.
+  \end{deletionenv}
+  \TYPE{Changes: \arabic{rebuttalchanges}}%
+}
+
+\END

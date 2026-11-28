@@ -1,0 +1,30 @@
+% SPDX-FileCopyrightText: 2026 Sergiu Deitsch
+% SPDX-License-Identifier: LPPL-1.3c+
+
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{verbatim}
+\usepackage{rebuttal}
+
+\begin{document}
+\START
+
+% Within a rebuttal, the comment environment of the package typesets its
+% content. Outside, the comment environment of the verbatim package discards
+% its content. The latter reads its content line by line and therefore cannot
+% be used within the argument of \TEST.
+\begin{rebuttal}
+  \begin{comment}
+    \TYPE{Rebuttal comment}%
+    Comment
+  \end{comment}
+\end{rebuttal}
+
+\begin{comment}
+  \TYPE{Verbatim comment}
+\end{comment}
+
+\TYPE{After the verbatim comment}
+
+\END

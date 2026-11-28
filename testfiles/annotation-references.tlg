@@ -1,0 +1,60 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: Names for cleveref
+============================================================
+addition, deletions, change, Comment, Answers
+============================================================
+============================================================
+TEST 2: Written form
+============================================================
+macro:->\protect \rebuttal@addition@listed {}{new} \protect \rebuttal@deletion@listed {}{old} \protect \rebuttal@change@listed {}{old}{new}
+============================================================
+============================================================
+TEST 3: PDF string
+============================================================
+Text added new
+============================================================
+============================================================
+TEST 4: Labels
+============================================================
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <5> on input line ....
+Package hyperref Info: bookmark level for unknown todo defaults to 0 on input line ....
+c:first: 1.1
+c:first: anchor rebuttalcomment.1.1
+an:first: 1.1
+an:first: anchor rebuttalanswer.1.1.1
+c:second: 1.2
+a:first: 1
+d:first: 1
+ch:first: 1
+a:second: 2
+============================================================
+LaTeX Warning: Marginpar on page 1 moved.
+LaTeX Warning: Marginpar on page 1 moved.
+LaTeX Warning: Marginpar on page 1 moved.
+============================================================
+TEST 5: Label after caption
+============================================================
+fig:caption: 1
+fig:caption: anchor figure.1
+a:caption: 3
+a:caption: anchor rebuttaladdition.3
+============================================================
+============================================================
+TEST 6: Section title
+============================================================
+(annotation-references.toc)
+\tf@toc=\write...
+a:section: 4
+[1
+]
+Changes: 6
+============================================================
+============================================================
+TEST 7: Totals
+============================================================
+macro:->2
+macro:->6
+============================================================
