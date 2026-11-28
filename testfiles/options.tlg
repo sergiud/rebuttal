@@ -1,0 +1,43 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: Title format
+============================================================
+Title: Reviewer
+============================================================
+============================================================
+TEST 2: Triangle style
+============================================================
+Triangle
+============================================================
+============================================================
+TEST 3: Paragraph in option
+============================================================
+Begin
+============================================================
+============================================================
+TEST 4: Missing values
+============================================================
+! LaTeX Error: The key 'rebuttal/addition/label' requires a value.
+For immediate help type H <return>.
+ ...                                              
+l. ...}
+The key 'rebuttal/addition/label' must have a value.
+No value was present: the key will be ignored.
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <5> on input line ....
+! LaTeX Error: The key 'rebuttal/deletion/ref' requires a value.
+For immediate help type H <return>.
+ ...                                              
+l. ...}
+The key 'rebuttal/deletion/ref' must have a value.
+No value was present: the key will be ignored.
+! LaTeX Error: The key 'rebuttal/change/font' requires a value.
+For immediate help type H <return>.
+ ...                                              
+l. ...}
+The key 'rebuttal/change/font' must have a value.
+No value was present: the key will be ignored.
+============================================================
+LaTeX Warning: Marginpar on page 1 moved.
+LaTeX Warning: Marginpar on page 1 moved.

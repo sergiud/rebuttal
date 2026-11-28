@@ -1,0 +1,50 @@
+% SPDX-FileCopyrightText: 2026 Sergiu Deitsch
+% SPDX-License-Identifier: LPPL-1.3c+
+
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{rebuttal}
+
+\begin{document}
+\START
+
+\TEST{Title format}{%
+  \rebuttalset{title/format=\TYPE{Title: #1}}%
+  \begin{rebuttal}[Reviewer]
+    \begin{comment}
+      Comment
+    \end{comment}
+  \end{rebuttal}
+}
+
+% The style of the triangle executes code to show that it is applied.
+\TEST{Triangle style}{%
+  \rebuttalset{answer/triangle={/utils/exec=\TYPE{Triangle}, red}}%
+  \begin{rebuttal}
+    \begin{comment}
+      Comment
+    \end{comment}
+    \begin{answer}
+      Answer
+    \end{answer}
+  \end{rebuttal}
+}
+
+% Option values may contain paragraphs.
+\TEST{Paragraph in option}{%
+  \rebuttalset{execute on begin=\par\TYPE{Begin}}%
+  \begin{rebuttal}
+    \begin{comment}
+      Comment
+    \end{comment}
+  \end{rebuttal}
+}
+
+\TEST{Missing values}{%
+  \addition[label]{added}%
+  \deletion[ref]{deleted}%
+  \change[font]{old}{new}%
+}
+
+\END
