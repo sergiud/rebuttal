@@ -32,7 +32,7 @@
   \batchinput{rebuttal.ins}
 \endgroup
 
-\documentclass[american,reportchangedates,svgnames]{ltxdoc}
+\documentclass[american,reportchangedates,svgnames]{l3doc}
 \usepackage[abbreviations]{foreign}
 \usepackage[T1]{fontenc}
 \usepackage{babel}
@@ -40,7 +40,6 @@
 \usepackage[all]{nowidow}
 \usepackage{siunitx}
 \usepackage{rebuttal}[2026-09-28]
-\usepackage{hypdoc}
 \usepackage{cleveref}
 
 \providecommand\TikZ{Ti\emph{k}Z}
@@ -53,15 +52,6 @@
   \or August\or September\or October\or November\or December%
   \fi
   \space\number#3, #1%
-}
-\makeatother
-
-% Index the names of expl3 functions and variables as a whole.
-\makeatletter
-\renewcommand*\MakePrivateLetters{%
-  \makeatletter
-  \catcode`\_=11
-  \catcode`\:=11
 }
 \makeatother
 
@@ -79,6 +69,12 @@
 \g@addto@macro\GlossaryParms{\footnotesize}
 \makeatother
 \setlength\IndexMin{.25\textheight}
+% Code in the text does not break across lines. Lists of options, which contain
+% much code, are therefore not justified.
+\AddToHook{env/description/begin}{\raggedright}
+% Option keys in description labels are set in typewriter type, which has no
+% bold italic shape for metavariables.
+\renewcommand*\descriptionlabel[1]{\hspace\labelsep\normalfont #1}
 \setlength\GlossaryMin{.25\textheight}
 
 \hypersetup{%
@@ -176,14 +172,21 @@
 %
 % \subsection{Structuring the Rebuttal}
 %
-% \DescribeEnv{rebuttal}
-% \DescribeEnv{comment}
-% \DescribeEnv{answer}
-% The package defines the |rebuttal| environment, which can contain several
-% blocks that refer to comments by the editor or by specific reviewers along
-% with the corresponding replies. The environment accepts an optional
-% \oarg{title} and is expected to contain pairs of |comment| and |answer|
-% environments. The general layout is as follows:
+% \begin{function}{rebuttal,comment,answer}
+%   \begin{syntax}
+%     \cs{begin}\{rebuttal\}\oarg{title}
+%     ~~\cs{begin}\{comment\} \meta{comment} \cs{end}\{comment\}
+%     ~~\cs{begin}\{answer\} \meta{answer} \cs{end}\{answer\}
+%     \cs{end}\{rebuttal\}
+%   \end{syntax}
+%   The package defines the |rebuttal| environment, which can contain several
+%   blocks that refer to comments by the editor or by specific reviewers along
+%   with the corresponding replies. The environment accepts an optional
+%   \oarg{title} and is expected to contain pairs of |comment| and |answer|
+%   environments.
+% \end{function}
+%
+% The general layout is as follows:
 %
 % \begin{verbatim}
 %   \begin{rebuttal}[Editor's Comments]
@@ -212,19 +215,17 @@
 %
 % \subsection{Annotating Changes to the Manuscript}
 %
-% \DescribeMacro{\addition}
-% \DescribeMacro{\deletion}
-% \DescribeMacro{\change}
-% Within the manuscript, three commands denote additions, deletions, and
-% changes:
-% \begin{quote}
-%   |\addition|\oarg{options}\marg{text}\\
-%   |\deletion|\oarg{options}\marg{text}\\
-%   |\change|\oarg{options}\marg{old text}\marg{new text}
-% \end{quote}
-% While |\addition| and |\deletion| expect a single argument, |\change| expects
-% two arguments. The first one denotes the original text and the second one the
-% new text.
+% \begin{function}{\addition,\deletion,\change}
+%   \begin{syntax}
+%     \cs{addition}\oarg{options}\marg{text}
+%     \cs{deletion}\oarg{options}\marg{text}
+%     \cs{change}\oarg{options}\marg{old text}\marg{new text}
+%   \end{syntax}
+%   Within the manuscript, three commands denote additions, deletions, and
+%   changes. While |\addition| and |\deletion| expect a single argument,
+%   |\change| expects two arguments. The first one denotes the original text
+%   and the second one the new text.
+% \end{function}
 %
 % Each annotation is numbered and labeled in the margin. The optional
 % \meta{label} option assigns a label to the annotation for referencing it, \eg,
@@ -265,11 +266,18 @@
 %
 % \subsection{Annotating Multiple Paragraphs}
 %
-% \DescribeEnv{additionenv}
-% \DescribeEnv{changeenv}
-% \DescribeEnv{deletionenv}
-% In addition to the markup commands, the package defines equivalent
-% environments for annotating multiple paragraphs:
+% \begin{function}{additionenv,changeenv,deletionenv}
+%   \begin{syntax}
+%     \cs{begin}\{additionenv\}\oarg{options} \meta{text} \cs{end}\{additionenv\}
+%     \cs{begin}\{changeenv\}\oarg{options}\marg{old text}
+%     ~~\meta{new text} \cs{end}\{changeenv\}
+%     \cs{begin}\{deletionenv\}\oarg{options} \meta{text} \cs{end}\{deletionenv\}
+%   \end{syntax}
+%   In addition to the markup commands, the package defines equivalent
+%   environments for annotating multiple paragraphs.
+% \end{function}
+%
+% For example:
 %
 % \begin{verbatim}
 %   \begin{additionenv}[label=a:par,ref=c:missing-motivations]
@@ -305,21 +313,31 @@
 % |\label|. If \textsf{cleveref} is loaded, the package also provides the
 % corresponding names for |\cref| and |\Cref|.
 %
-% \DescribeMacro{\rebuttaltotalcomments}
-% \DescribeMacro{\rebuttaltotalchanges}
-% The total number of comments and annotations in the document is available
-% through |\rebuttaltotalcomments| and |\rebuttaltotalchanges|, respectively.
-% Similar to references, the values are written to the auxiliary file and
-% therefore require an additional \LaTeX\ run.
+% \begin{function}{\rebuttaltotalcomments,\rebuttaltotalchanges}
+%   \begin{syntax}
+%     \cs{rebuttaltotalcomments}
+%     \cs{rebuttaltotalchanges}
+%   \end{syntax}
+%   The total number of comments and annotations in the document is available
+%   through |\rebuttaltotalcomments| and |\rebuttaltotalchanges|,
+%   respectively. Similar to references, the values are written to the
+%   auxiliary file and therefore require an additional \LaTeX\ run.
+% \end{function}
 %
 % \subsection{Options}\label{sec:options}
 %
-% \DescribeMacro{\rebuttalset}
-% The appearance and behavior of the package can be customized using the
-% |\rebuttalset|\marg{options} command. Its argument is a comma-separated list
-% of \meta{key}|=|\meta{value} pairs. Options of individual annotations can be
-% additionally passed to |\addition|, |\deletion|, |\change|, and their
-% environment counterparts. The following options are available:
+% \begin{function}{\rebuttalset}
+%   \begin{syntax}
+%     \cs{rebuttalset}\marg{options}
+%   \end{syntax}
+%   The appearance and behavior of the package can be customized using the
+%   |\rebuttalset| command. Its argument is a comma-separated list of
+%   \meta{key}|=|\meta{value} pairs. Options of individual annotations can be
+%   additionally passed to |\addition|, |\deletion|, |\change|, and their
+%   environment counterparts.
+% \end{function}
+%
+% The following options are available:
 %
 % \begin{description}
 %   \item[\texttt{marked}=\meta{boolean}] Enables or disables annotations.
@@ -334,7 +352,8 @@
 %   \item[\texttt{title/font}=\meta{font}] Font of the |rebuttal| title.
 %     Defaults to |\normalfont|\allowbreak|\bfseries|.
 %   \item[\texttt{title/format}=\meta{code}] Formats the title, which the code
-%     refers to as |#1|, \eg, |title/format=\textsc{#1}|. Defaults to |#1:|.
+%     refers to as |#1|. Defaults to |#1:|. For instance,
+%     |title/format=\textsc{#1}| sets titles in small capitals.
 %   \item[\texttt{comment/font}=\meta{font}] Font of comments. Defaults to
 %     |\normalfont|\allowbreak|\itshape|.
 %   \item[\texttt{comment/label/font}=\meta{font}] Font of the numbers of
@@ -385,9 +404,13 @@
 %     |\normalfont|\allowbreak|\mdseries|.
 % \end{description}
 %
-% \DescribeMacro{\rebuttalanswerlabel}
-% The current answer label can be typeset using |\rebuttalanswerlabel|, \eg, to
-% explain the markup in the introduction of the rebuttal letter.
+% \begin{function}{\rebuttalanswerlabel}
+%   \begin{syntax}
+%     \cs{rebuttalanswerlabel}
+%   \end{syntax}
+%   The current answer label can be typeset using |\rebuttalanswerlabel|,
+%   \eg, to explain the markup in the introduction of the rebuttal letter.
+% \end{function}
 %
 % \section{Known Limitations}
 %
@@ -412,6 +435,7 @@
 %
 %    \begin{macrocode}
 %<*package>
+%<@@=rebuttal>
 %    \end{macrocode}
 %
 % \changes{v0.2.0}{2026-11-28}{Rewritten using \textsf{expl3}}
@@ -453,10 +477,10 @@
     \IfPackageLoadedTF { hyperref }
       {
         \RequirePackage { soul }
-        \cs_set_eq:NN \__rebuttal_hypersetup:n \hypersetup
+        \cs_set_eq:NN \@@_hypersetup:n \hypersetup
         \cs_set_eq:NN \hypersetup \use_none:n
         \RequirePackage { pdfcomment }
-        \cs_set_eq:NN \hypersetup \__rebuttal_hypersetup:n
+        \cs_set_eq:NN \hypersetup \@@_hypersetup:n
       }
       { }
   }
@@ -464,109 +488,109 @@
 %
 % \subsubsection{Variables}
 %
-% \begin{macro}{\l__rebuttal_marked_bool}
-% \begin{macro}{\l__rebuttal_no_hyperlinks_bool}
-% \begin{macro}{\l__rebuttal_ref_break_bool}
-% \begin{macro}{\l__rebuttal_inline_bool}
-% \begin{macro}{\l__rebuttal_boxed_bool}
-% \begin{macro}{\l__rebuttal_two_column_bool}
+% \begin{variable}{\l_@@_marked_bool}
+% \begin{variable}{\l_@@_no_hyperlinks_bool}
+% \begin{variable}{\l_@@_ref_break_bool}
+% \begin{variable}{\l_@@_inline_bool}
+% \begin{variable}{\l_@@_boxed_bool}
+% \begin{variable}{\l_@@_two_column_bool}
 % Switches for Boolean options, for boxes that reset the paragraph parameters,
 % and for the page layout.
 %    \begin{macrocode}
-\bool_new:N \l__rebuttal_marked_bool
-\bool_new:N \l__rebuttal_no_hyperlinks_bool
-\bool_new:N \l__rebuttal_ref_break_bool
-\bool_new:N \l__rebuttal_inline_bool
-\bool_new:N \l__rebuttal_boxed_bool
-\bool_new:N \l__rebuttal_two_column_bool
+\bool_new:N \l_@@_marked_bool
+\bool_new:N \l_@@_no_hyperlinks_bool
+\bool_new:N \l_@@_ref_break_bool
+\bool_new:N \l_@@_inline_bool
+\bool_new:N \l_@@_boxed_bool
+\bool_new:N \l_@@_two_column_bool
 %    \end{macrocode}
-% \end{macro}
-% \end{macro}
-% \end{macro}
-% \end{macro}
-% \end{macro}
-% \end{macro}
+% \end{variable}
+% \end{variable}
+% \end{variable}
+% \end{variable}
+% \end{variable}
+% \end{variable}
 %
-% \begin{macro}{\l__rebuttal_text_width_dim}
-% \begin{macro}{\l__rebuttal_hskip_dim}
-% \begin{macro}{\l__rebuttal_label_sep_dim}
-% \begin{macro}{\l__rebuttal_reference_box}
+% \begin{variable}{\l_@@_text_width_dim}
+% \begin{variable}{\l_@@_hskip_dim}
+% \begin{variable}{\l_@@_label_sep_dim}
+% \begin{variable}{\l_@@_reference_box}
 % The width of a margin label, its distance from the text in the left margin,
 % the label separation of answers, and the box for measuring margin labels.
 %    \begin{macrocode}
-\dim_new:N \l__rebuttal_text_width_dim
-\dim_new:N \l__rebuttal_hskip_dim
-\dim_new:N \l__rebuttal_label_sep_dim
-\box_new:N \l__rebuttal_reference_box
+\dim_new:N \l_@@_text_width_dim
+\dim_new:N \l_@@_hskip_dim
+\dim_new:N \l_@@_label_sep_dim
+\box_new:N \l_@@_reference_box
 %    \end{macrocode}
-% \end{macro}
-% \end{macro}
-% \end{macro}
-% \end{macro}
+% \end{variable}
+% \end{variable}
+% \end{variable}
+% \end{variable}
 %
-% \begin{macro}{\c__rebuttal_inline_sep_tl}
+% \begin{variable}{\c_@@_inline_sep_tl}
 % Space between the annotated text and an inline annotation label. The space
 % depends on the current font and is therefore evaluated where it is used.
 %    \begin{macrocode}
-\tl_const:Nn \c__rebuttal_inline_sep_tl { .25em }
+\tl_const:Nn \c_@@_inline_sep_tl { .25em }
 %    \end{macrocode}
-% \end{macro}
+% \end{variable}
 %
-% \begin{macro}{\l__rebuttal_references_clist}
-% \begin{macro}{\l__rebuttal_references_seq}
+% \begin{variable}{\l_@@_references_clist}
+% \begin{variable}{\l_@@_references_seq}
 % The labels of the comments an annotation refers to and the references to
 % them.
 %    \begin{macrocode}
-\clist_new:N \l__rebuttal_references_clist
-\seq_new:N \l__rebuttal_references_seq
+\clist_new:N \l_@@_references_clist
+\seq_new:N \l_@@_references_seq
 %    \end{macrocode}
-% \end{macro}
-% \end{macro}
+% \end{variable}
+% \end{variable}
 %
-% \begin{macro}{\g__rebuttal_types_clist}
-% \begin{macro}{\g__rebuttal_restore_counters_tl}
-% \begin{macro}{\l__rebuttal_annotated_bool}
+% \begin{variable}{\g_@@_types_clist}
+% \begin{variable}{\g_@@_restore_counters_tl}
+% \begin{variable}{\l_@@_annotated_bool}
 % The annotation types, the code restoring the saved values of the annotation
 % counters, and whether a text contains an annotation.
 %    \begin{macrocode}
-\clist_new:N \g__rebuttal_types_clist
-\tl_new:N \g__rebuttal_restore_counters_tl
-\bool_new:N \l__rebuttal_annotated_bool
+\clist_new:N \g_@@_types_clist
+\tl_new:N \g_@@_restore_counters_tl
+\bool_new:N \l_@@_annotated_bool
 %    \end{macrocode}
-% \end{macro}
-% \end{macro}
-% \end{macro}
+% \end{variable}
+% \end{variable}
+% \end{variable}
 %
-% \begin{macro}{\l__rebuttal_bookmark_level_tl}
+% \begin{variable}{\l_@@_bookmark_level_tl}
 % The bookmark level at the beginning of a |rebuttal| environment.
 %    \begin{macrocode}
-\tl_new:N \l__rebuttal_bookmark_level_tl
+\tl_new:N \l_@@_bookmark_level_tl
 %    \end{macrocode}
-% \end{macro}
+% \end{variable}
 %
-% \begin{macro}{\l__rebuttal_body_tl}
+% \begin{variable}{\l_@@_body_tl}
 % The body of an annotation environment.
 %    \begin{macrocode}
-\tl_new:N \l__rebuttal_body_tl
+\tl_new:N \l_@@_body_tl
 %    \end{macrocode}
-% \end{macro}
+% \end{variable}
 %
 % \subsubsection{Options}
 %
-% \begin{macro}{\__rebuttal_triangle:}
-% \begin{macro}{\__rebuttal_triangle:n}
+% \begin{macro}{\@@_triangle:}
+% \begin{macro}{\@@_triangle:n}
 % Draws the triangle used as the default answer label using the \TikZ\
 % options |#1|.
 %    \begin{macrocode}
-\cs_new_protected:Npn \__rebuttal_triangle:
+\cs_new_protected:Npn \@@_triangle:
   {
     \group_begin:
       \cs_if_exist_use:N \tikzexternaldisable
-      \exp_args:NV \__rebuttal_triangle:n
-        \l__rebuttal_answer_triangle_tl
+      \exp_args:NV \@@_triangle:n
+        \l_@@_answer_triangle_tl
     \group_end:
   }
-\cs_new_protected:Npn \__rebuttal_triangle:n #1
+\cs_new_protected:Npn \@@_triangle:n #1
   {
     \begin { tikzpicture } [ x = .5em , y = .5em ]
       \fill [ #1 ] ( 0 , 0 ) -- ( 0 , 1 ) -- ( .75 , .5 ) -- cycle ;
@@ -586,64 +610,64 @@
 %    \begin{macrocode}
 \keys_define:nn { rebuttal }
   {
-    execute~on~begin .tl_set:N = \l__rebuttal_begin_code_tl ,
-    execute~on~end .tl_set:N = \l__rebuttal_end_code_tl ,
-    no~hyperlinks .bool_set:N = \l__rebuttal_no_hyperlinks_bool ,
-    marked .bool_set:N = \l__rebuttal_marked_bool ,
+    execute~on~begin .tl_set:N = \l_@@_begin_code_tl ,
+    execute~on~end .tl_set:N = \l_@@_end_code_tl ,
+    no~hyperlinks .bool_set:N = \l_@@_no_hyperlinks_bool ,
+    marked .bool_set:N = \l_@@_marked_bool ,
     marked .initial:n = true ,
-    title/font .tl_set:N = \l__rebuttal_title_font_tl ,
+    title/font .tl_set:N = \l_@@_title_font_tl ,
     title/font .initial:n = \normalfont \bfseries ,
     title/format .code:n =
-      \cs_set_protected:Npn \__rebuttal_title_format:n ##1 {#1} ,
+      \cs_set_protected:Npn \@@_title_format:n ##1 {#1} ,
     title/format .initial:n = #1: ,
     change/from~command .tl_set:N =
-      \l__rebuttal_change_from_command_tl ,
+      \l_@@_change_from_command_tl ,
     change/from~command .initial:n = \sout ,
     change/from~color .code:n =
       \colorlet { rebuttal@change@from } {#1} ,
     change/from~color .initial:n = DodgerBlue3!50 ,
-    deletion/command .tl_set:N = \l__rebuttal_deletion_command_tl ,
+    deletion/command .tl_set:N = \l_@@_deletion_command_tl ,
     deletion/command .initial:n = \xout ,
-    comment/font .tl_set:N = \l__rebuttal_comment_font_tl ,
+    comment/font .tl_set:N = \l_@@_comment_font_tl ,
     comment/font .initial:n = \normalfont \itshape ,
-    comment/label/font .tl_set:N = \l__rebuttal_comment_label_font_tl ,
+    comment/label/font .tl_set:N = \l_@@_comment_label_font_tl ,
     comment/label/font .initial:n = \normalfont \rmfamily \bfseries ,
-    comment/bookmark .tl_set:N = \l__rebuttal_comment_bookmark_tl ,
+    comment/bookmark .tl_set:N = \l_@@_comment_bookmark_tl ,
     comment/bookmark .initial:n = Comment ,
-    answer/font .tl_set:N = \l__rebuttal_answer_font_tl ,
+    answer/font .tl_set:N = \l_@@_answer_font_tl ,
     answer/font .initial:n = \normalfont ,
-    answer/label .tl_set:N = \l__rebuttal_answer_label_tl ,
-    answer/label .initial:n = \__rebuttal_triangle: ,
-    answer/label/font .tl_set:N = \l__rebuttal_answer_label_font_tl ,
+    answer/label .tl_set:N = \l_@@_answer_label_tl ,
+    answer/label .initial:n = \@@_triangle: ,
+    answer/label/font .tl_set:N = \l_@@_answer_label_font_tl ,
     answer/label/font .initial:n = \normalfont ,
-    answer/triangle .tl_set:N = \l__rebuttal_answer_triangle_tl ,
+    answer/triangle .tl_set:N = \l_@@_answer_triangle_tl ,
     answer/triangle .initial:n = black!65 ,
-    answer/bookmark .tl_set:N = \l__rebuttal_answer_bookmark_tl ,
+    answer/bookmark .tl_set:N = \l_@@_answer_bookmark_tl ,
     answer/bookmark .initial:n = Answer~to ,
-    answer/tooltip .tl_set:N = \l__rebuttal_answer_tooltip_tl ,
+    answer/tooltip .tl_set:N = \l_@@_answer_tooltip_tl ,
     answer/tooltip .initial:n = Reply ,
-    reference/font .tl_set:N = \l__rebuttal_reference_font_tl ,
+    reference/font .tl_set:N = \l_@@_reference_font_tl ,
     reference/font .initial:n = \tiny \bfseries ,
   }
 %    \end{macrocode}
 %
-% \begin{macro}{\__rebuttal_define_keys:nn}
+% \begin{macro}{\@@_define_keys:nn}
 % \changes{v0.2.0}{2026-09-28}{Added \meta{inline} option}
 % Defines the options of the annotation type |#1| whose default color is |#2|.
 %    \begin{macrocode}
-\cs_new_protected:Npn \__rebuttal_define_keys:nn #1#2
+\cs_new_protected:Npn \@@_define_keys:nn #1#2
   {
     \keys_define:nn { rebuttal / #1 }
       {
-        label .tl_set:c = { l__rebuttal_#1_label_tl } ,
+        label .tl_set:c = { l_@@_#1_label_tl } ,
         label .value_required:n = true ,
-        break .bool_set:N = \l__rebuttal_ref_break_bool ,
-        inline .bool_set:N = \l__rebuttal_inline_bool ,
-        ref .tl_set:c = { l__rebuttal_#1_ref_tl } ,
+        break .bool_set:N = \l_@@_ref_break_bool ,
+        inline .bool_set:N = \l_@@_inline_bool ,
+        ref .tl_set:c = { l_@@_#1_ref_tl } ,
         ref .value_required:n = true ,
         color .code:n = \colorlet { rebuttal@#1 } {##1} ,
         color .initial:n = #2 ,
-        font .tl_set:c = { l__rebuttal_#1_font_tl } ,
+        font .tl_set:c = { l_@@_#1_font_tl } ,
         font .value_required:n = true ,
         font .initial:n = \normalfont \mdseries ,
       }
@@ -665,27 +689,27 @@
 % Typesets the current answer label.
 %    \begin{macrocode}
 \NewDocumentCommand \rebuttalanswerlabel { }
-  { \tl_use:N \l__rebuttal_answer_label_tl }
+  { \tl_use:N \l_@@_answer_label_tl }
 %    \end{macrocode}
 % \end{macro}
 %
 % \subsubsection{Bookmarks}
 %
-% \begin{macro}{\__rebuttal_bookmark_level:}
-% \begin{macro}{\__rebuttal_set_bookmark_level:n}
+% \begin{macro}[EXP]{\@@_bookmark_level:}
+% \begin{macro}{\@@_set_bookmark_level:n}
 % \textsf{hyperref} and \textsf{bookmark} track the current bookmark level in
 % different macros. \textsf{bookmark} ignores the level of \textsf{hyperref}.
 % Therefore, read and set the level of \textsf{bookmark} if it is loaded, and the
 % level of \textsf{hyperref} otherwise. The functions must only be used if
 % \textsf{hyperref} is loaded, which is a prerequisite of \textsf{bookmark}.
 %    \begin{macrocode}
-\cs_new:Npn \__rebuttal_bookmark_level:
+\cs_new:Npn \@@_bookmark_level:
   {
     \cs_if_exist:NTF \BKM@currentlevel
       { \BKM@currentlevel }
       { \Hy@currentbookmarklevel }
   }
-\cs_new_protected:Npn \__rebuttal_set_bookmark_level:n #1
+\cs_new_protected:Npn \@@_set_bookmark_level:n #1
   {
     \cs_if_exist:NTF \BKM@currentlevel
       { \tl_gset:Nx \BKM@currentlevel {#1} }
@@ -695,21 +719,21 @@
 % \end{macro}
 % \end{macro}
 %
-% \begin{macro}{\__rebuttal_shift_bookmark_level:n}
+% \begin{macro}{\@@_shift_bookmark_level:n}
 % Shifts the current bookmark level by |#1| if \textsf{hyperref} is loaded.
 %    \begin{macrocode}
-\cs_new_protected:Npn \__rebuttal_shift_bookmark_level:n #1
+\cs_new_protected:Npn \@@_shift_bookmark_level:n #1
   {
     \cs_if_exist:NT \Hy@currentbookmarklevel
       {
-        \__rebuttal_set_bookmark_level:n
-          { \int_eval:n { \__rebuttal_bookmark_level: + (#1) } }
+        \@@_set_bookmark_level:n
+          { \int_eval:n { \@@_bookmark_level: + (#1) } }
       }
   }
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\__rebuttal_unlimit_bookmarks_depth:}
+% \begin{macro}{\@@_unlimit_bookmarks_depth:}
 % \textsf{hyperref} and \textsf{bookmark} omit bookmarks nested deeper than the
 % bookmark depth. Unless given explicitly, the depth refers to the
 % \texttt{tocdepth} counter, which concerns sectioning units only. Since
@@ -718,7 +742,7 @@
 % would omit the bookmarks of the answers already at the default depth of the
 % \textsf{article} class.
 %    \begin{macrocode}
-\cs_new_protected:Npn \__rebuttal_unlimit_bookmarks_depth:
+\cs_new_protected:Npn \@@_unlimit_bookmarks_depth:
   {
     \token_if_eq_meaning:NNT \Hy@bookmarksdepth \c@tocdepth
       { \cs_set_eq:NN \Hy@bookmarksdepth \maxdimen }
@@ -730,22 +754,22 @@
 %
 % \subsubsection{Annotations}
 %
-% \begin{macro}{\__rebuttal_reference:n}
+% \begin{macro}{\@@_reference:n}
 % Typesets the label of an annotation of type |#1|. The label consists of the
 % uppercase initial of the type, the annotation number, and the references to
 % the comments the annotation stems from.
 %    \begin{macrocode}
-\cs_new_protected:Npn \__rebuttal_reference:n #1
+\cs_new_protected:Npn \@@_reference:n #1
   {
     \group_begin:
-      \tl_use:N \l__rebuttal_reference_font_tl
+      \tl_use:N \l_@@_reference_font_tl
       \begin { tabular } { @ { } c @ { } }
         \group_begin:
           \color { rebuttal@#1 }
           \text_uppercase:n { \tl_head:n {#1} }
           \use:c { therebuttal#1 }
         \group_end:
-        \bool_if:NTF \l__rebuttal_ref_break_bool
+        \bool_if:NTF \l_@@_ref_break_bool
           { \\ }
           { \enspace }
         \normalfont
@@ -753,36 +777,36 @@
 % Reset the color. TODO Allow modifying the color.
 %    \begin{macrocode}
         \color { black }
-        ( \__rebuttal_references:n {#1} )
+        ( \@@_references:n {#1} )
       \end { tabular }
     \group_end:
   }
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\__rebuttal_references:n}
-% \begin{macro}{\__rebuttal_reference_link:n}
+% \begin{macro}{\@@_references:n}
+% \begin{macro}{\@@_reference_link:n}
 % Typesets the references of an annotation of type |#1| to the comments it
 % stems from, separated by commas. Hyperlinks of references are disabled using
 % the |\ref*| command, which is available only if \textsf{hyperref} is loaded.
 %    \begin{macrocode}
-\cs_new_protected:Npn \__rebuttal_references:n #1
+\cs_new_protected:Npn \@@_references:n #1
   {
-    \clist_set:Nx \l__rebuttal_references_clist
-      { \tl_use:c { l__rebuttal_#1_ref_tl } }
-    \seq_clear:N \l__rebuttal_references_seq
-    \clist_map_inline:Nn \l__rebuttal_references_clist
+    \clist_set:Nx \l_@@_references_clist
+      { \tl_use:c { l_@@_#1_ref_tl } }
+    \seq_clear:N \l_@@_references_seq
+    \clist_map_inline:Nn \l_@@_references_clist
       {
-        \seq_put_right:Nn \l__rebuttal_references_seq
-          { \__rebuttal_reference_link:n {##1} }
+        \seq_put_right:Nn \l_@@_references_seq
+          { \@@_reference_link:n {##1} }
       }
-    \seq_use:Nn \l__rebuttal_references_seq { , \, }
+    \seq_use:Nn \l_@@_references_seq { , \, }
   }
-\cs_new_protected:Npn \__rebuttal_reference_link:n #1
+\cs_new_protected:Npn \@@_reference_link:n #1
   {
     \bool_lazy_and:nnTF
       { \cs_if_exist_p:N \NoHyper }
-      { \l__rebuttal_no_hyperlinks_bool }
+      { \l_@@_no_hyperlinks_bool }
       { \ref* {#1} }
       { \ref {#1} }
   }
@@ -792,21 +816,21 @@
 %
 % \changes{v0.2.0}{2026-09-28}{Place annotation labels inline where margin
 % notes are not available}
-% \begin{macro}{\__rebuttal_if_margin_available:TF}
+% \begin{macro}{\@@_if_margin_available:TF}
 % Tests whether the annotation label can be placed in the margin. Margin notes
 % are not available in inner mode, within floats, and within boxes such as
 % minipages, parboxes, and footnotes. Since \LaTeX\ resets the paragraph
 % parameters in all such boxes, the \texttt{boxed} switch is set whenever this
 % happens.
 %    \begin{macrocode}
-\prg_new_conditional:Npnn \__rebuttal_if_margin_available: { TF }
+\prg_new_conditional:Npnn \@@_if_margin_available: { TF }
   {
     \bool_lazy_any:nTF
       {
         { \mode_if_inner_p: }
-        { \l__rebuttal_boxed_bool }
+        { \l_@@_boxed_bool }
         { \cs_if_exist_p:N \@captype }
-        { \l__rebuttal_inline_bool }
+        { \l_@@_inline_bool }
       }
       { \prg_return_false: }
       { \prg_return_true: }
@@ -814,54 +838,54 @@
 \hook_gput_code:nnn { begindocument / end } { rebuttal }
   {
     \tl_put_right:Nn \@arrayparboxrestore
-      { \bool_set_true:N \l__rebuttal_boxed_bool }
+      { \bool_set_true:N \l_@@_boxed_bool }
     \tl_put_right:Nn \@parboxrestore
-      { \bool_set_true:N \l__rebuttal_boxed_bool }
+      { \bool_set_true:N \l_@@_boxed_bool }
   }
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\__rebuttal_inline_reference:n}
+% \begin{macro}{\@@_inline_reference:n}
 % Places the label of an annotation of type |#1| inline right after the
 % annotated text.
 %    \begin{macrocode}
-\cs_new_protected:Npn \__rebuttal_inline_reference:n #1
+\cs_new_protected:Npn \@@_inline_reference:n #1
   {
     \mode_leave_vertical:
     \nobreak
-    \skip_horizontal:n { \c__rebuttal_inline_sep_tl }
-    \__rebuttal_reference:n {#1}
+    \skip_horizontal:n { \c_@@_inline_sep_tl }
+    \@@_reference:n {#1}
   }
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\__rebuttal_margin_reference:n}
-% \begin{macro}{\__rebuttal_xmpar:w}
+% \begin{macro}{\@@_margin_reference:n}
+% \begin{macro}{\@@_xmpar:w}
 % Places the label of an annotation of type |#1| in the margin. The width of the
 % note shrinks to the label.
 %    \begin{macrocode}
-\cs_new_protected:Npn \__rebuttal_margin_reference:n #1
+\cs_new_protected:Npn \@@_margin_reference:n #1
   {
-    \hbox_set:Nn \l__rebuttal_reference_box
-      { \__rebuttal_reference:n {#1} }
-    \dim_set:Nn \l__rebuttal_text_width_dim
-      { \box_wd:N \l__rebuttal_reference_box }
+    \hbox_set:Nn \l_@@_reference_box
+      { \@@_reference:n {#1} }
+    \dim_set:Nn \l_@@_text_width_dim
+      { \box_wd:N \l_@@_reference_box }
     \tikzset
       {
         notestyleraw/.append~style =
-          { text~width = \l__rebuttal_text_width_dim } ,
+          { text~width = \l_@@_text_width_dim } ,
       }
 %    \end{macrocode}
 % Place labels in the left margin at the same distance as on the right. Hook
 % into the \LaTeX\ kernel command because |\if@firstcolumn| is unreliable for
 % margin notes, which are floats.
 %    \begin{macrocode}
-    \dim_set:Nn \l__rebuttal_hskip_dim
-      { \marginparwidth - \l__rebuttal_text_width_dim }
-    \cs_set_eq:NN \__rebuttal_xmpar:w \@xmpar
+    \dim_set:Nn \l_@@_hskip_dim
+      { \marginparwidth - \l_@@_text_width_dim }
+    \cs_set_eq:NN \@@_xmpar:w \@xmpar
     \cs_set_protected:Npn \@xmpar [ ##1 ] ##2
       {
-        \__rebuttal_xmpar:w [ \hspace* { \l__rebuttal_hskip_dim } ##1 ]
+        \@@_xmpar:w [ \hspace* { \l_@@_hskip_dim } ##1 ]
           {##2}
       }
     \todo
@@ -870,19 +894,19 @@
         bordercolor = none ,
         linecolor = rebuttal@#1 ,
       ]
-      { \__rebuttal_reference:n {#1} }
+      { \@@_reference:n {#1} }
   }
 %    \end{macrocode}
 % \end{macro}
 % \end{macro}
 %
-% \begin{macro}{\__rebuttal_annotate:nnn}
+% \begin{macro}{\@@_annotate:nnn}
 % Annotates the text typeset by |#3| as a change of type |#1| with the options
 % |#2|.
 %    \begin{macrocode}
-\cs_new_protected:Npn \__rebuttal_annotate:nnn #1#2#3
+\cs_new_protected:Npn \@@_annotate:nnn #1#2#3
   {
-    \bool_if:NTF \l__rebuttal_marked_bool
+    \bool_if:NTF \l_@@_marked_bool
       {
         \stepcounter { rebuttalchanges }
         \group_begin:
@@ -899,7 +923,7 @@
 % also sets the link target for its list entry, so the target can only be
 % restored after the note has been placed.
 %    \begin{macrocode}
-          \cs_set_eq:NN \__rebuttal_saved_href: \@currentHref
+          \cs_set_eq:NN \@@_saved_href: \@currentHref
           \refstepcounter { rebuttal#1 }
           \tikzset
             {
@@ -913,17 +937,17 @@
 %    \end{macrocode}
 % Define a label only if one was provided.
 %    \begin{macrocode}
-          \tl_if_empty:cF { l__rebuttal_#1_label_tl }
-            { \exp_args:Nv \label { l__rebuttal_#1_label_tl } }
+          \tl_if_empty:cF { l_@@_#1_label_tl }
+            { \exp_args:Nv \label { l_@@_#1_label_tl } }
           \group_begin:
             #3
           \group_end:
           \cs_if_exist_use:N \tikzexternaldisable
-          \__rebuttal_if_margin_available:TF
-            { \__rebuttal_margin_reference:n {#1} }
-            { \__rebuttal_inline_reference:n {#1} }
-          \cs_if_exist:NT \__rebuttal_saved_href:
-            { \cs_gset_eq:NN \@currentHref \__rebuttal_saved_href: }
+          \@@_if_margin_available:TF
+            { \@@_margin_reference:n {#1} }
+            { \@@_inline_reference:n {#1} }
+          \cs_if_exist:NT \@@_saved_href:
+            { \cs_gset_eq:NN \@currentHref \@@_saved_href: }
         \group_end:
       }
       {#3}
@@ -931,30 +955,30 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\__rebuttal_dispatch:n}
+% \begin{macro}[EXP]{\@@_dispatch:n}
 % Expands to the variant of the annotation command of type |#1| that fits the
 % current context.
 %    \begin{macrocode}
-\cs_new:Npn \__rebuttal_dispatch:n #1
+\cs_new:Npn \@@_dispatch:n #1
   {
     \token_if_eq_meaning:NNTF \protect \@typeset@protect
-      { \use:c { __rebuttal_#1_typeset:w } }
-      { \use:c { __rebuttal_#1_protect:w } }
+      { \use:c { @@_#1_typeset:w } }
+      { \use:c { @@_#1_protect:w } }
   }
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\__rebuttal_new_annotation:nnnn}
+% \begin{macro}{\@@_new_annotation:nnnn}
 % \changes{v0.2.0}{2026-09-28}{Support annotations in captions and lists}
 % Defines the annotation command |\#1| and its counter. Besides the list of
 % options, the command takes |#2| arguments, which |#3| typesets referring to
 % them as |#2|, |#3|, and so on. |#4| passes these arguments on, \eg,
 % |{#2}{#3}|.
 %    \begin{macrocode}
-\cs_new_protected:Npn \__rebuttal_new_annotation:nnnn #1#2#3#4
+\cs_new_protected:Npn \@@_new_annotation:nnnn #1#2#3#4
   {
     \newcounter { rebuttal#1 }
-    \clist_gput_right:Nn \g__rebuttal_types_clist {#1}
+    \clist_gput_right:Nn \g_@@_types_clist {#1}
     \hook_gput_code:nnn { begindocument / before } { rebuttal }
       {
         \IfPackageLoadedTF { cleveref }
@@ -971,20 +995,20 @@
 % PDF strings. Since the replacement is written to auxiliary files, its name
 % must not contain characters that are letters only in \textsf{expl3} code.
 %    \begin{macrocode}
-    \cs_new:cpn {#1} { \__rebuttal_dispatch:n {#1} }
+    \cs_new:cpn {#1} { \@@_dispatch:n {#1} }
     \use:e
       {
         \exp_not:N \NewExpandableDocumentCommand
-          \exp_not:c { __rebuttal_#1_protect:w }
+          \exp_not:c { @@_#1_protect:w }
           { o \prg_replicate:nn {#2} { m } }
           {
             \exp_not:N \protect
             \exp_not:c { rebuttal@#1@listed } { } \exp_not:n {#4}
           }
         \exp_not:N \NewDocumentCommand
-          \exp_not:c { __rebuttal_#1_typeset:w }
+          \exp_not:c { @@_#1_typeset:w }
           { +O { } \prg_replicate:nn {#2} { +m } }
-          { \exp_not:n { \__rebuttal_annotate:nnn {#1} {##1} {#3} } }
+          { \exp_not:n { \@@_annotate:nnn {#1} {##1} {#3} } }
       }
     \cs_generate_from_arg_count:cNnn { rebuttal@#1@listed }
       \cs_new_protected:Npn { #2 + 1 }
@@ -997,37 +1021,37 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\__rebuttal_added:n}
-% \begin{macro}{\__rebuttal_deleted:n}
-% \begin{macro}{\__rebuttal_replaced:nn}
+% \begin{macro}{\@@_added:n}
+% \begin{macro}{\@@_deleted:n}
+% \begin{macro}{\@@_replaced:nn}
 % Typeset added, deleted, and replaced text. Deleted text is omitted if
 % annotations are disabled.
 %    \begin{macrocode}
-\cs_new_protected:Npn \__rebuttal_added:n #1
+\cs_new_protected:Npn \@@_added:n #1
   {
-    \bool_if:NTF \l__rebuttal_marked_bool
+    \bool_if:NTF \l_@@_marked_bool
       {
-        \tl_use:N \l__rebuttal_addition_font_tl
+        \tl_use:N \l_@@_addition_font_tl
         \textcolor { rebuttal@addition } {#1}
       }
       {#1}
   }
-\cs_new_protected:Npn \__rebuttal_deleted:n #1
+\cs_new_protected:Npn \@@_deleted:n #1
   {
-    \bool_if:NT \l__rebuttal_marked_bool
+    \bool_if:NT \l_@@_marked_bool
       {
-        \tl_use:N \l__rebuttal_deletion_font_tl
+        \tl_use:N \l_@@_deletion_font_tl
         \textcolor { rebuttal@deletion }
-          { \tl_use:N \l__rebuttal_deletion_command_tl {#1} }
+          { \tl_use:N \l_@@_deletion_command_tl {#1} }
       }
   }
-\cs_new_protected:Npn \__rebuttal_replaced:nn #1#2
+\cs_new_protected:Npn \@@_replaced:nn #1#2
   {
-    \bool_if:NTF \l__rebuttal_marked_bool
+    \bool_if:NTF \l_@@_marked_bool
       {
-        \tl_use:N \l__rebuttal_change_font_tl
+        \tl_use:N \l_@@_change_font_tl
         \textcolor { rebuttal@change@from }
-          { \tl_use:N \l__rebuttal_change_from_command_tl {#1} }
+          { \tl_use:N \l_@@_change_from_command_tl {#1} }
         \allowbreak
         \textcolor { rebuttal@change } {#2}
       }
@@ -1043,15 +1067,15 @@
 % \begin{macro}{\change}
 % Define the annotation commands and their options.
 %    \begin{macrocode}
-\__rebuttal_new_annotation:nnnn { addition } { 1 }
-  { \__rebuttal_added:n {#2} } { {#2} }
-\__rebuttal_new_annotation:nnnn { deletion } { 1 }
-  { \__rebuttal_deleted:n {#2} } { {#2} }
-\__rebuttal_new_annotation:nnnn { change } { 2 }
-  { \__rebuttal_replaced:nn {#2} {#3} } { {#2} {#3} }
-\__rebuttal_define_keys:nn { addition } { RedViolet }
-\__rebuttal_define_keys:nn { deletion } { Firebrick3 }
-\__rebuttal_define_keys:nn { change } { DodgerBlue3 }
+\@@_new_annotation:nnnn { addition } { 1 }
+  { \@@_added:n {#2} } { {#2} }
+\@@_new_annotation:nnnn { deletion } { 1 }
+  { \@@_deleted:n {#2} } { {#2} }
+\@@_new_annotation:nnnn { change } { 2 }
+  { \@@_replaced:nn {#2} {#3} } { {#2} {#3} }
+\@@_define_keys:nn { addition } { RedViolet }
+\@@_define_keys:nn { deletion } { Firebrick3 }
+\@@_define_keys:nn { change } { DodgerBlue3 }
 %    \end{macrocode}
 % PDF strings, such as bookmarks, contain the new text only.
 %    \begin{macrocode}
@@ -1061,9 +1085,9 @@
       {
         \pdfstringdefDisableCommands
           {
-            \cs_set_eq:NN \addition \__rebuttal_addition_protect:w
-            \cs_set_eq:NN \deletion \__rebuttal_deletion_protect:w
-            \cs_set_eq:NN \change \__rebuttal_change_protect:w
+            \cs_set_eq:NN \addition \@@_addition_protect:w
+            \cs_set_eq:NN \deletion \@@_deletion_protect:w
+            \cs_set_eq:NN \change \@@_change_protect:w
             \cs_set_eq:NN \rebuttal@addition@listed \use_ii:nn
             \cs_set_eq:NN \rebuttal@deletion@listed \use_none:nn
             \cs_set_eq:NN \rebuttal@change@listed \use_iii:nnn
@@ -1087,20 +1111,20 @@
 %    \begin{macrocode}
 \NewDocumentEnvironment { additionenv } { +O { } +b }
   {
-    \tl_set:Nn \l__rebuttal_body_tl {#2}
-    \addition [#1] { \l__rebuttal_body_tl }
+    \tl_set:Nn \l_@@_body_tl {#2}
+    \addition [#1] { \l_@@_body_tl }
   }
   { \ignorespacesafterend }
 \NewDocumentEnvironment { changeenv } { +O { } +m +b }
   {
-    \tl_set:Nn \l__rebuttal_body_tl {#3}
-    \change [#1] {#2} { \l__rebuttal_body_tl }
+    \tl_set:Nn \l_@@_body_tl {#3}
+    \change [#1] {#2} { \l_@@_body_tl }
   }
   { \ignorespacesafterend }
 \NewDocumentEnvironment { deletionenv } { +O { } +b }
   {
-    \tl_set:Nn \l__rebuttal_body_tl {#2}
-    \deletion [#1] { \l__rebuttal_body_tl }
+    \tl_set:Nn \l_@@_body_tl {#2}
+    \deletion [#1] { \l_@@_body_tl }
   }
   { \ignorespacesafterend }
 %    \end{macrocode}
@@ -1110,50 +1134,50 @@
 %
 % \subsubsection{Captions}
 %
-% \begin{macro}{\__rebuttal_if_annotated:nTF}
+% \begin{macro}{\@@_if_annotated:nTF}
 % Tests whether the text |#1| contains an annotation command.
 %    \begin{macrocode}
-\prg_new_protected_conditional:Npnn \__rebuttal_if_annotated:n #1 { TF }
+\prg_new_protected_conditional:Npnn \@@_if_annotated:n #1 { TF }
   {
-    \bool_set_false:N \l__rebuttal_annotated_bool
-    \clist_map_inline:Nn \g__rebuttal_types_clist
+    \bool_set_false:N \l_@@_annotated_bool
+    \clist_map_inline:Nn \g_@@_types_clist
       {
         \exp_args:Nnc \str_if_in:nnT {#1} {##1}
-          { \bool_set_true:N \l__rebuttal_annotated_bool }
+          { \bool_set_true:N \l_@@_annotated_bool }
       }
-    \bool_if:NTF \l__rebuttal_annotated_bool
+    \bool_if:NTF \l_@@_annotated_bool
       { \prg_return_true: }
       { \prg_return_false: }
   }
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\__rebuttal_save_counters:}
-% \begin{macro}{\__rebuttal_save_counter:n}
-% \begin{macro}{\__rebuttal_restore_counters:}
+% \begin{macro}{\@@_save_counters:}
+% \begin{macro}{\@@_save_counter:n}
+% \begin{macro}{\@@_restore_counters:}
 % Save the values of the counter of all annotations and of the counters of the
 % individual annotation types, and restore them.
 %    \begin{macrocode}
-\cs_new_protected:Npn \__rebuttal_save_counters:
+\cs_new_protected:Npn \@@_save_counters:
   {
-    \tl_gclear:N \g__rebuttal_restore_counters_tl
-    \__rebuttal_save_counter:n { rebuttalchanges }
-    \clist_map_inline:Nn \g__rebuttal_types_clist
-      { \__rebuttal_save_counter:n { rebuttal##1 } }
+    \tl_gclear:N \g_@@_restore_counters_tl
+    \@@_save_counter:n { rebuttalchanges }
+    \clist_map_inline:Nn \g_@@_types_clist
+      { \@@_save_counter:n { rebuttal##1 } }
   }
-\cs_new_protected:Npn \__rebuttal_save_counter:n #1
+\cs_new_protected:Npn \@@_save_counter:n #1
   {
-    \tl_gput_right:Nx \g__rebuttal_restore_counters_tl
+    \tl_gput_right:Nx \g_@@_restore_counters_tl
       { \exp_not:N \setcounter {#1} { \int_use:c { c@#1 } } }
   }
-\cs_new_protected:Npn \__rebuttal_restore_counters:
-  { \tl_use:N \g__rebuttal_restore_counters_tl }
+\cs_new_protected:Npn \@@_restore_counters:
+  { \tl_use:N \g_@@_restore_counters_tl }
 %    \end{macrocode}
 % \end{macro}
 % \end{macro}
 % \end{macro}
 %
-% \begin{macro}{\@makecaption}
+% \begin{macro}[int]{\@makecaption}
 % \changes{v0.2.0}{2026-09-28}{Number annotations in captions consistently}
 % Document classes and the \textsf{caption} package typeset a caption repeatedly,
 % \eg, to determine whether it fits into a single line. To number annotations
@@ -1164,16 +1188,16 @@
 %    \begin{macrocode}
 \hook_gput_code:nnn { begindocument / end } { rebuttal }
   {
-    \cs_set_eq:NN \__rebuttal_makecaption:nn \@makecaption
+    \cs_set_eq:NN \@@_makecaption:nn \@makecaption
     \cs_set:Npn \@makecaption #1#2
       {
-        \__rebuttal_if_annotated:nTF {#2}
+        \@@_if_annotated:nTF {#2}
           {
-            \__rebuttal_save_counters:
-            \__rebuttal_makecaption:nn {#1}
-              { \__rebuttal_restore_counters: #2 }
+            \@@_save_counters:
+            \@@_makecaption:nn {#1}
+              { \@@_restore_counters: #2 }
           }
-          { \__rebuttal_makecaption:nn {#1} {#2} }
+          { \@@_makecaption:nn {#1} {#2} }
       }
   }
 %    \end{macrocode}
@@ -1196,23 +1220,23 @@
 \cs_set:Npn \therebuttalanswer { \therebuttalcomment }
 %    \end{macrocode}
 %
-% \begin{macro}{\__rebuttal_begin_link_guard:}
-% \begin{macro}{\__rebuttal_end_link_guard:}
+% \begin{macro}{\@@_begin_link_guard:}
+% \begin{macro}{\@@_end_link_guard:}
 % Disable hyperlinks if the \meta{no hyperlinks} option is set and the
 % |NoHyper| environment is available, and re-enable them.
 %    \begin{macrocode}
-\cs_new_protected:Npn \__rebuttal_begin_link_guard:
+\cs_new_protected:Npn \@@_begin_link_guard:
   {
     \bool_lazy_and:nnT
       { \cs_if_exist_p:N \NoHyper }
-      { \l__rebuttal_no_hyperlinks_bool }
+      { \l_@@_no_hyperlinks_bool }
       { \begin { NoHyper } }
   }
-\cs_new_protected:Npn \__rebuttal_end_link_guard:
+\cs_new_protected:Npn \@@_end_link_guard:
   {
     \bool_lazy_and:nnT
       { \cs_if_exist_p:N \endNoHyper }
-      { \l__rebuttal_no_hyperlinks_bool }
+      { \l_@@_no_hyperlinks_bool }
       { \end { NoHyper } }
   }
 %    \end{macrocode}
@@ -1229,10 +1253,10 @@
 %    \begin{macrocode}
 \NewDocumentEnvironment { rebuttal } { +O { } }
   {
-    \__rebuttal_begin_link_guard:
-    \tl_use:N \l__rebuttal_begin_code_tl
+    \@@_begin_link_guard:
+    \tl_use:N \l_@@_begin_code_tl
     \group_begin:
-    \__rebuttal_unlimit_bookmarks_depth:
+    \@@_unlimit_bookmarks_depth:
     \refstepcounter { rebuttal }
 %    \end{macrocode}
 % Remember the layout.
@@ -1240,9 +1264,9 @@
     \legacy_if:nTF { @twocolumn }
       {
         \onecolumn
-        \bool_set_true:N \l__rebuttal_two_column_bool
+        \bool_set_true:N \l_@@_two_column_bool
       }
-      { \bool_set_false:N \l__rebuttal_two_column_bool }
+      { \bool_set_false:N \l_@@_two_column_bool }
     \group_begin:
     \par
     \addvspace { \bigskipamount }
@@ -1254,8 +1278,8 @@
 %    \begin{macrocode}
     \cs_if_exist:NT \Hy@currentbookmarklevel
       {
-        \tl_set:Nx \l__rebuttal_bookmark_level_tl
-          { \__rebuttal_bookmark_level: }
+        \tl_set:Nx \l_@@_bookmark_level_tl
+          { \@@_bookmark_level: }
       }
     \tl_if_empty:nF {#1}
       {
@@ -1267,8 +1291,8 @@
 %    \begin{macrocode}
         \cs_if_exist:NT \Hy@currentbookmarklevel
           {
-            \int_compare:nNnT { \__rebuttal_bookmark_level: } > { 0 }
-              { \__rebuttal_shift_bookmark_level:n { 1 } }
+            \int_compare:nNnT { \@@_bookmark_level: } > { 0 }
+              { \@@_shift_bookmark_level:n { 1 } }
           }
         \cs_if_exist:NT \currentpdfbookmark
           {
@@ -1277,9 +1301,9 @@
           }
         \noindent
         \group_begin:
-          \tl_use:N \l__rebuttal_title_font_tl
+          \tl_use:N \l_@@_title_font_tl
           \strut
-          \__rebuttal_title_format:n {#1}
+          \@@_title_format:n {#1}
         \group_end:
       }
     \par
@@ -1287,7 +1311,7 @@
     \vspace* { \medskipamount }
     \begin { trivlist }
     \cs_set:Npn \makelabel ##1
-      { \llap { \tl_use:N \l__rebuttal_comment_label_font_tl ##1 } }
+      { \llap { \tl_use:N \l_@@_comment_label_font_tl ##1 } }
 %    \end{macrocode}
 % The |comment| and |answer| environments are defined only within |rebuttal|.
 % Therefore, they do not clash with |comment| environments provided by other
@@ -1297,7 +1321,7 @@
     \cs_set_eq:NN \endcomment \@undefined
     \NewDocumentEnvironment { comment } { }
       {
-        \__rebuttal_shift_bookmark_level:n { 1 }
+        \@@_shift_bookmark_level:n { 1 }
 %    \end{macrocode}
 % Prevent answers from being placed within a comment by undefining the |answer|
 % environment.
@@ -1318,17 +1342,17 @@
           {
             \currentpdfbookmark
               {
-                \tl_use:N \l__rebuttal_comment_bookmark_tl
+                \tl_use:N \l_@@_comment_bookmark_tl
                 \c_space_tl \therebuttalcomment
               }
               { rebuttalcomment.\therebuttalcomment }
           }
         \group_begin:
-        \tl_use:N \l__rebuttal_comment_font_tl
+        \tl_use:N \l_@@_comment_font_tl
       }
       {
         \group_end:
-        \__rebuttal_shift_bookmark_level:n { -1 }
+        \@@_shift_bookmark_level:n { -1 }
       }
 %    \end{macrocode}
 % \changes{v0.2.0}{2026-09-28}{Fixed \meta{answer/label/font} option being
@@ -1347,20 +1371,20 @@
         \par
         \medskip
         \@afterheading
-        \__rebuttal_shift_bookmark_level:n { 1 }
+        \@@_shift_bookmark_level:n { 1 }
         \begin { trivlist }
         \cs_if_exist:NT \belowpdfbookmark
           {
             \belowpdfbookmark
               {
-                \tl_use:N \l__rebuttal_answer_bookmark_tl
+                \tl_use:N \l_@@_answer_bookmark_tl
                 \c_space_tl \therebuttalcomment
               }
               { rebuttalanswerbookmark.\therebuttalanswer }
           }
         \normalfont
-        \tl_use:N \l__rebuttal_answer_font_tl
-        \dim_set_eq:NN \l__rebuttal_label_sep_dim \labelsep
+        \tl_use:N \l_@@_answer_font_tl
+        \dim_set_eq:NN \l_@@_label_sep_dim \labelsep
         \dim_zero:N \labelsep
         \item
           [
@@ -1370,38 +1394,38 @@
                   {
                     \pdftooltip
                       {
-                        \tl_use:N \l__rebuttal_answer_label_font_tl
-                        \tl_use:N \l__rebuttal_answer_label_tl
+                        \tl_use:N \l_@@_answer_label_font_tl
+                        \tl_use:N \l_@@_answer_label_tl
                       }
-                      { \tl_use:N \l__rebuttal_answer_tooltip_tl }
+                      { \tl_use:N \l_@@_answer_tooltip_tl }
                     \enspace
                   }
               }
               {
                 \llap
                   {
-                    \tl_use:N \l__rebuttal_answer_label_font_tl
-                    \tl_use:N \l__rebuttal_answer_label_tl
+                    \tl_use:N \l_@@_answer_label_font_tl
+                    \tl_use:N \l_@@_answer_label_tl
                     \enspace
                   }
               }
           ]
         \group_begin:
-        \dim_set_eq:NN \labelsep \l__rebuttal_label_sep_dim
+        \dim_set_eq:NN \labelsep \l_@@_label_sep_dim
         \refstepcounter { rebuttalanswer }
       }
       {
         \group_end:
         \end { trivlist }
-        \__rebuttal_shift_bookmark_level:n { -1 }
+        \@@_shift_bookmark_level:n { -1 }
       }
   }
   {
     \end { trivlist }
     \cs_if_exist:NT \Hy@currentbookmarklevel
       {
-        \__rebuttal_set_bookmark_level:n
-          { \l__rebuttal_bookmark_level_tl }
+        \@@_set_bookmark_level:n
+          { \l_@@_bookmark_level_tl }
       }
     \group_end:
     \par
@@ -1409,11 +1433,11 @@
 %    \end{macrocode}
 % Restore the layout.
 %    \begin{macrocode}
-    \bool_if:NT \l__rebuttal_two_column_bool
+    \bool_if:NT \l_@@_two_column_bool
       { \twocolumn }
     \group_end:
-    \tl_use:N \l__rebuttal_end_code_tl
-    \__rebuttal_end_link_guard:
+    \tl_use:N \l_@@_end_code_tl
+    \@@_end_link_guard:
   }
 %    \end{macrocode}
 % \end{environment}
@@ -1437,12 +1461,12 @@
 %
 % \begin{macro}{\rebuttaltotalcomments}
 % \begin{macro}{\rebuttaltotalchanges}
-% \begin{macro}{\__rebuttal_undefined_total:N}
+% \begin{macro}{\@@_undefined_total:N}
 % Placeholders for the total number of comments and changes until the values
 % are read from the auxiliary file. Like an undefined reference, a placeholder
 % typesets question marks and issues a warning.
 %    \begin{macrocode}
-\cs_new_protected:Npn \__rebuttal_undefined_total:N #1
+\cs_new_protected:Npn \@@_undefined_total:N #1
   {
     \textbf { ?? }
     \@latex@warning
@@ -1452,9 +1476,9 @@
       }
   }
 \cs_new_protected:Npn \rebuttaltotalcomments
-  { \__rebuttal_undefined_total:N \rebuttaltotalcomments }
+  { \@@_undefined_total:N \rebuttaltotalcomments }
 \cs_new_protected:Npn \rebuttaltotalchanges
-  { \__rebuttal_undefined_total:N \rebuttaltotalchanges }
+  { \@@_undefined_total:N \rebuttaltotalchanges }
 %    \end{macrocode}
 % Write the totals to the auxiliary file.
 %    \begin{macrocode}
