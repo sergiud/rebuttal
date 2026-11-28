@@ -90,7 +90,7 @@
 %</driver>
 % \fi
 %
-% \CheckSum{816}
+% \CheckSum{809}
 %
 % \CharacterTable
 %  {Upper-case    \A\B\C\D\E\F\G\H\I\J\K\L\M\N\O\P\Q\R\S\T\U\V\W\X\Y\Z
@@ -487,8 +487,6 @@
 %
 % \begin{variable}{\l_@@_marked_bool}
 % \begin{variable}{\l_@@_no_hyperlinks_bool}
-% \begin{variable}{\l_@@_ref_break_bool}
-% \begin{variable}{\l_@@_inline_bool}
 % \begin{variable}{\l_@@_boxed_bool}
 % \begin{variable}{\l_@@_two_column_bool}
 % Switches for Boolean options, for boxes that reset the paragraph parameters,
@@ -496,13 +494,9 @@
 %    \begin{macrocode}
 \bool_new:N \l_@@_marked_bool
 \bool_new:N \l_@@_no_hyperlinks_bool
-\bool_new:N \l_@@_ref_break_bool
-\bool_new:N \l_@@_inline_bool
 \bool_new:N \l_@@_boxed_bool
 \bool_new:N \l_@@_two_column_bool
 %    \end{macrocode}
-% \end{variable}
-% \end{variable}
 % \end{variable}
 % \end{variable}
 % \end{variable}
@@ -649,6 +643,8 @@
 % \begin{macro}{\@@_define_keys:nn}
 % \changes{v0.2.0}{2026-11-28}{Added \meta{inline} option}
 % Defines the options of the annotation type |#1| whose default color is |#2|.
+% Each type stores its options in variables of its own, so that options given
+% for one type leave the other types unchanged.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_define_keys:nn #1#2
   {
@@ -656,8 +652,8 @@
       {
         label .tl_set:c = { l_@@_#1_label_tl } ,
         label .value_required:n = true ,
-        break .bool_set:N = \l_@@_ref_break_bool ,
-        inline .bool_set:N = \l_@@_inline_bool ,
+        break .bool_set:c = { l_@@_#1_ref_break_bool } ,
+        inline .bool_set:c = { l_@@_#1_inline_bool } ,
         ref .tl_set:c = { l_@@_#1_ref_tl } ,
         ref .value_required:n = true ,
         color .code:n = \colorlet { rebuttal@#1 } {##1} ,
@@ -762,7 +758,7 @@
           \text_uppercase:n { \tl_head:n {#1} }
           \use:c { therebuttal#1 }
         \group_end:
-        \bool_if:NTF \l_@@_ref_break_bool
+        \bool_if:cTF { l_@@_#1_ref_break_bool }
           { \\ }
           { \enspace }
         \normalfont
@@ -810,21 +806,21 @@
 % \end{macro}
 %
 % \changes{v0.2.0}{2026-11-28}{Place labels inline without margins}
-% \begin{macro}{\@@_if_margin_available:TF}
-% Tests whether the annotation label can be placed in the margin. Margin notes
-% are not available in inner mode, within floats, and within boxes such as
-% minipages, parboxes, and footnotes. Since \LaTeX\ resets the paragraph
-% parameters in all such boxes, the \texttt{boxed} switch is set whenever this
-% happens.
+% \begin{macro}{\@@_if_margin_available:nTF}
+% Tests whether the label of an annotation of type |#1| can be placed in the
+% margin. Margin notes are not available in inner mode, within floats, and
+% within boxes such as minipages, parboxes, and footnotes. Since \LaTeX\ resets
+% the paragraph parameters in all such boxes, the \texttt{boxed} switch is set
+% whenever this happens.
 %    \begin{macrocode}
-\prg_new_conditional:Npnn \@@_if_margin_available: { TF }
+\prg_new_conditional:Npnn \@@_if_margin_available:n #1 { TF }
   {
     \bool_lazy_any:nTF
       {
         { \mode_if_inner_p: }
         { \l_@@_boxed_bool }
         { \cs_if_exist_p:N \@captype }
-        { \l_@@_inline_bool }
+        { \bool_if_p:c { l_@@_#1_inline_bool } }
       }
       { \prg_return_false: }
       { \prg_return_true: }
@@ -934,7 +930,7 @@
             #3
           \group_end:
           \cs_if_exist_use:N \tikzexternaldisable
-          \@@_if_margin_available:TF
+          \@@_if_margin_available:nTF {#1}
             { \@@_margin_reference:n {#1} }
             { \@@_inline_reference:n {#1} }
           \cs_if_exist:NT \@@_saved_href:

@@ -17,6 +17,8 @@
     changes \arabic{rebuttalchange}}%
 }
 
+\newcommand\totalheight[1]{\dimexpr\ht#1+\dp#1\relax}
+
 \begin{document}
 \START
 
@@ -104,6 +106,32 @@
     Text.
   \end{changeenv}
   \showcounters{Environments}%
+}
+
+% Options given for one annotation type leave the other types unchanged.
+\TEST{Inline option of one type}{%
+  \begingroup
+    \rebuttalset{deletion/inline}%
+    Text \addition{added} \deletion{deleted}.
+    \showcounters{Inline option of one type}%
+  \endgroup
+}
+
+% A label whose references are broken into a second line is taller than one
+% whose references follow the number.
+\TEST{Break option of one type}{%
+  \begingroup
+    \renewcommand\ref[1]{#1}%
+    \rebuttalset{deletion/break}%
+    \setbox0=\hbox{\addition[ref=c:x]{added}}%
+    \setbox2=\hbox{\addition[ref=c:x,break]{added}}%
+    \TYPE{Addition broken:
+      \ifdim\totalheight{0}<\totalheight{2}no\else yes\fi}%
+    \setbox0=\hbox{\deletion[ref=c:x]{deleted}}%
+    \setbox2=\hbox{\deletion[ref=c:x,break=false]{deleted}}%
+    \TYPE{Deletion broken:
+      \ifdim\totalheight{0}>\totalheight{2}yes\else no\fi}%
+  \endgroup
 }
 
 \END

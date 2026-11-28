@@ -70,3 +70,15 @@ Margin note
 Margin note
 Environments: total 16, additions 9, deletions 3, changes 4
 ============================================================
+============================================================
+TEST 12: Inline option of one type
+============================================================
+Margin note
+Inline option of one type: total 18, additions 10, deletions 4, changes 4
+============================================================
+============================================================
+TEST 13: Break option of one type
+============================================================
+Addition broken: no
+Deletion broken: yes
+============================================================
