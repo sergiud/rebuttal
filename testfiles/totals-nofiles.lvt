@@ -1,0 +1,27 @@
+% SPDX-FileCopyrightText: 2026 Sergiu Deitsch
+% SPDX-License-Identifier: LPPL-1.3c+
+
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{rebuttal}
+
+\nofiles
+
+% The messages following the last page differ between engines.
+\AddToHook{enddocument/afterlastpage}{\OMIT}
+
+\begin{document}
+\START
+
+% Without auxiliary files, the totals are written nowhere. In particular, they
+% must not appear in the log.
+\TEST{Totals without auxiliary files}{%
+  \begin{rebuttal}
+    \begin{comment}
+      Comment
+    \end{comment}
+  \end{rebuttal}
+}
+
+\end{document}

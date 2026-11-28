@@ -90,7 +90,7 @@
 %</driver>
 % \fi
 %
-% \CheckSum{808}
+% \CheckSum{809}
 %
 % \CharacterTable
 %  {Upper-case    \A\B\C\D\E\F\G\H\I\J\K\L\M\N\O\P\Q\R\S\T\U\V\W\X\Y\Z
@@ -1474,16 +1474,19 @@
 \cs_new:Npn \rebuttaltotalcomments { \@@_total:n { comments } }
 \cs_new:Npn \rebuttaltotalchanges { \@@_total:n { changes } }
 %    \end{macrocode}
-% Write the totals to the auxiliary file.
+% Write the totals to the auxiliary file unless |\nofiles| suppresses it.
 %    \begin{macrocode}
 \hook_gput_code:nnn { enddocument } { rebuttal }
   {
-    \iow_now:Nx \@auxout
+    \legacy_if:nT { @filesw }
       {
-        \exp_not:N \@newl@bel { rebuttal@total } { comments }
-          { \int_use:c { c@rebuttalcomments } }
-        \exp_not:N \@newl@bel { rebuttal@total } { changes }
-          { \int_use:c { c@rebuttalchanges } }
+        \iow_now:Nx \@auxout
+          {
+            \exp_not:N \@newl@bel { rebuttal@total } { comments }
+              { \int_use:c { c@rebuttalcomments } }
+            \exp_not:N \@newl@bel { rebuttal@total } { changes }
+              { \int_use:c { c@rebuttalchanges } }
+          }
       }
   }
 %</package>
