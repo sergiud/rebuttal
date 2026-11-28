@@ -1,0 +1,22 @@
+% SPDX-FileCopyrightText: 2026 Sergiu Deitsch
+% SPDX-License-Identifier: LPPL-1.3c+
+
+\input{regression-test}
+
+\documentclass{article}
+\usepackage[french]{babel}
+\usepackage{rebuttal}
+
+\begin{document}
+\START
+
+% French makes the colon an active shorthand. Labels containing it must reach
+% \ref unexpanded.
+\TEST{Shorthand in references}{%
+  \begingroup
+    \renewcommand\ref[1]{\TYPE{Reference: \detokenize{#1}}}%
+    Texte \addition[inline,ref={c:un,c:deux}]{ajout}.
+  \endgroup
+}
+
+\END

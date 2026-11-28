@@ -780,13 +780,15 @@
 % \begin{macro}{\@@_references:n}
 % \begin{macro}{\@@_reference_link:n}
 % Typesets the references of an annotation of type |#1| to the comments it
-% stems from, separated by commas. Hyperlinks of references are disabled using
-% the |\ref*| command, which is available only if \textsf{hyperref} is loaded.
+% stems from, separated by commas. The labels are passed on unexpanded since
+% they may contain active characters, such as \textsf{babel} shorthands.
+% Hyperlinks of references are disabled using the |\ref*| command, which is
+% available only if \textsf{hyperref} is loaded.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_references:n #1
   {
-    \clist_set:Nx \l_@@_references_clist
-      { \tl_use:c { l_@@_#1_ref_tl } }
+    \exp_args:NNv \clist_set:Nn \l_@@_references_clist
+      { l_@@_#1_ref_tl }
     \seq_clear:N \l_@@_references_seq
     \clist_map_inline:Nn \l_@@_references_clist
       {
