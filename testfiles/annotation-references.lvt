@@ -106,8 +106,8 @@
 
 % The totals are read from the auxiliary file of the previous run.
 \TEST{Totals}{%
-  \TYPE{\meaning\rebuttaltotalcomments}%
-  \TYPE{\meaning\rebuttaltotalchanges}%
+  \TYPE{Comments: \rebuttaltotalcomments}%
+  \TYPE{Changes: \rebuttaltotalchanges}%
 }
 
 % Unlike \END, \end{document} writes the totals to the auxiliary file. Its

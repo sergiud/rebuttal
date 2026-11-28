@@ -1,0 +1,43 @@
+% SPDX-FileCopyrightText: 2026 Sergiu Deitsch
+% SPDX-License-Identifier: LPPL-1.3c+
+
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{rebuttal}
+
+% Report whether the labels read back from the auxiliary file at the end of the
+% document differ from those of the previous run.
+\makeatletter
+\AddToHook{enddocument/afteraux}{%
+  \TIMO
+  \TYPE{Labels changed: \if@tempswa yes\else no\fi}%
+  \OMIT
+}
+\makeatother
+
+\begin{document}
+\START
+
+% The second comment is added only once the label of the first one is known,
+% that is, from the second run on. The total therefore differs between the
+% runs.
+\TEST{Changed totals}{%
+  \begin{rebuttal}
+    \begin{comment}
+      \label{c:first}
+      Comment
+    \end{comment}
+    \ifcsname r@c:first\endcsname
+      \begin{comment}
+        Comment
+      \end{comment}
+    \fi
+  \end{rebuttal}
+  \TYPE{Comments: \rebuttaltotalcomments}%
+}
+
+% Unlike \END, \end{document} writes the totals to the auxiliary file. Its
+% messages differ between engines and are therefore omitted.
+\OMIT
+\end{document}

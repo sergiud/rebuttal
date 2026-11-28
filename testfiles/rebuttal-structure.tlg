@@ -46,6 +46,7 @@ TEST 5: Undefined totals
 LaTeX Warning: Reference \rebuttaltotalcomments on page 6 undefined on input line ....
 LaTeX Warning: Reference \rebuttaltotalchanges on page 6 undefined on input line ....
 Placeholders typeset
+Undefined references reported
 ============================================================
 ============================================================
 TEST 6: Answer within comment

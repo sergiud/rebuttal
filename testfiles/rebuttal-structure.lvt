@@ -81,6 +81,9 @@
 \TEST{Undefined totals}{%
   \setbox0=\hbox{\rebuttaltotalcomments\rebuttaltotalchanges}%
   \TYPE{Placeholders \ifdim\wd0>0pt typeset\else empty\fi}%
+  \TYPE{Undefined references
+    \expandafter\ifx\csname @refundefined\endcsname\relax not \fi
+    reported}%
 }
 
 \TEST{Answer within comment}{%

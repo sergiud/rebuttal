@@ -90,7 +90,7 @@
 %</driver>
 % \fi
 %
-% \CheckSum{809}
+% \CheckSum{808}
 %
 % \CharacterTable
 %  {Upper-case    \A\B\C\D\E\F\G\H\I\J\K\L\M\N\O\P\Q\R\S\T\U\V\W\X\Y\Z
@@ -320,7 +320,8 @@
 %   The total number of comments and annotations in the document is available
 %   through |\rebuttaltotalcomments| and |\rebuttaltotalchanges|,
 %   respectively. Similar to references, the values are written to the
-%   auxiliary file and therefore require an additional \LaTeX\ run.
+%   auxiliary file and therefore require an additional \LaTeX\ run. \LaTeX\
+%   asks for this run if a total has changed.
 % \end{function}
 %
 % \subsection{Options}\label{sec:options}
@@ -1445,24 +1446,33 @@
 %
 % \begin{macro}{\rebuttaltotalcomments}
 % \begin{macro}{\rebuttaltotalchanges}
-% \begin{macro}{\@@_undefined_total:N}
-% Placeholders for the total number of comments and changes until the values
-% are read from the auxiliary file. Like an undefined reference, a placeholder
-% typesets question marks and issues a warning.
+% \begin{macro}[EXP]{\@@_total:n}
+% \begin{macro}{\@@_undefined_total:n}
+% The totals of comments and changes are stored in the auxiliary file like
+% labels. \LaTeX\ therefore asks for another run if a total changes. The
+% totals expand to the values read from the auxiliary file. Until then, a
+% placeholder typesets question marks and reports an undefined reference
+% just like |\ref|. The placeholder receives the name rather than the
+% command of the total, since the command would expand again in an expansion
+% context.
 %    \begin{macrocode}
-\cs_new_protected:Npn \@@_undefined_total:N #1
+\cs_new:Npn \@@_total:n #1
   {
+    \cs_if_exist_use:cF { rebuttal@total@#1 }
+      { \@@_undefined_total:n { rebuttaltotal#1 } }
+  }
+\cs_new_protected:Npn \@@_undefined_total:n #1
+  {
+    \G@refundefinedtrue
     \textbf { ?? }
     \@latex@warning
       {
-        Reference~ \token_to_str:N #1 \c_space_tl
+        Reference~ \c_backslash_str #1 \c_space_tl
         on~ page~ \thepage \c_space_tl undefined
       }
   }
-\cs_new_protected:Npn \rebuttaltotalcomments
-  { \@@_undefined_total:N \rebuttaltotalcomments }
-\cs_new_protected:Npn \rebuttaltotalchanges
-  { \@@_undefined_total:N \rebuttaltotalchanges }
+\cs_new:Npn \rebuttaltotalcomments { \@@_total:n { comments } }
+\cs_new:Npn \rebuttaltotalchanges { \@@_total:n { changes } }
 %    \end{macrocode}
 % Write the totals to the auxiliary file.
 %    \begin{macrocode}
@@ -1470,14 +1480,15 @@
   {
     \iow_now:Nx \@auxout
       {
-        \exp_not:N \gdef \exp_not:N \rebuttaltotalcomments
+        \exp_not:N \@newl@bel { rebuttal@total } { comments }
           { \int_use:c { c@rebuttalcomments } }
-        \exp_not:N \gdef \exp_not:N \rebuttaltotalchanges
+        \exp_not:N \@newl@bel { rebuttal@total } { changes }
           { \int_use:c { c@rebuttalchanges } }
       }
   }
 %</package>
 %    \end{macrocode}
+% \end{macro}
 % \end{macro}
 % \end{macro}
 % \end{macro}
