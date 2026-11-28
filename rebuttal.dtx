@@ -22,7 +22,7 @@
 %<package>\NeedsTeXFormat{LaTeX2e}[2021-11-15]
 %<package>\ProvidesExplPackage{rebuttal}
 %<*driver|package>
-  {2026-09-28}{0.2.0}{Markup for rebuttal letters}
+  {2026-11-28}{0.2.0}{Markup for rebuttal letters}
 %</driver|package>
 %
 %<*driver>
@@ -39,7 +39,7 @@
 \usepackage{microtype}
 \usepackage[all]{nowidow}
 \usepackage{siunitx}
-\usepackage{rebuttal}[2026-09-28]
+\usepackage{rebuttal}[2026-11-28]
 \usepackage{cleveref}
 
 \providecommand\TikZ{Ti\emph{k}Z}
@@ -111,14 +111,13 @@
 %
 % \changes{v0.1.0}{2024-11-01}{Initial release}
 % \changes{v0.1.1}{2024-11-14}{Improved documentation}
-% \changes{v0.2.0}{2026-09-28}{Improved documentation}
-% \changes{v0.2.0}{2026-09-28}{Do not load \textsf{hyperref} implicitly}
-% \changes{v0.2.0}{2026-09-28}{Fixed misspelled answer bookmarks}
-% \changes{v0.2.0}{2026-09-28}{Added options for customizing bookmark and
-% tooltip texts}
-% \changes{v0.2.0}{2026-09-28}{Fixed spurious spaces}
-% \changes{v0.2.0}{2026-09-28}{Do not underline emphasized text}
-% \changes{v0.2.0}{2026-09-28}{Made the \meta{label} option optional}
+% \changes{v0.2.0}{2026-11-28}{Improved documentation}
+% \changes{v0.2.0}{2026-11-28}{Do not load \textsf{hyperref} implicitly}
+% \changes{v0.2.0}{2026-11-28}{Fixed misspelled answer bookmarks}
+% \changes{v0.2.0}{2026-11-28}{Added bookmark and tooltip text options}
+% \changes{v0.2.0}{2026-11-28}{Fixed spurious spaces}
+% \changes{v0.2.0}{2026-11-28}{Do not underline emphasized text}
+% \changes{v0.2.0}{2026-11-28}{Made the \meta{label} option optional}
 %
 % \GetFileInfo{rebuttal.dtx}
 %
@@ -439,8 +438,8 @@
 %    \end{macrocode}
 %
 % \changes{v0.2.0}{2026-11-28}{Rewritten using \textsf{expl3}}
-% \changes{v0.2.0}{2026-11-28}{Do not load \textsf{environ}, \textsf{etoolbox}, and
-% \textsf{pgfkeys} explicitly}
+% \changes{v0.2.0}{2026-11-28}{Require \LaTeX\ 2021-11-15}
+% \changes{v0.2.0}{2026-11-28}{Dropped unneeded dependencies}
 % Package dependencies.
 %    \begin{macrocode}
 \RequirePackage { tikz }
@@ -449,8 +448,7 @@
 \RequirePackage { xcolor }
 %    \end{macrocode}
 %
-% \changes{v0.2.0}{2026-09-28}{Do not require loading \textsf{xcolor} with
-% specific options}
+% \changes{v0.2.0}{2026-11-28}{Do not require \textsf{xcolor} options}
 % Define the default colors unless they are defined already.
 %    \begin{macrocode}
 \providecolor { DodgerBlue3 } { rgb } { .094 , .455 , .804 }
@@ -461,13 +459,12 @@
 % \textsf{pdfcomment} provides tooltips for answer labels. Since \textsf{pdfcomment}
 % requires \textsf{hyperref}, load it only if \textsf{hyperref} is loaded as well.
 %
-% \changes{v0.2.0}{2026-10-01}{Avoid loading the obsolete \textsf{soulutf8}
+% \changes{v0.2.0}{2026-11-28}{Avoid loading the obsolete \textsf{soulutf8}
 % package}
 % \textsf{pdfcomment} loads the obsolete \textsf{soulutf8} package unless \textsf{soul}
 % is loaded already. Therefore, load \textsf{soul} first.
 %
-% \changes{v0.2.0}{2026-10-01}{Avoid \textsf{hyperref} warning about the driver
-% option}
+% \changes{v0.2.0}{2026-11-28}{Avoid a \textsf{hyperref} driver warning}
 % \textsf{pdfcomment} also passes the driver option to |\hypersetup|, which
 % causes a warning since \textsf{hyperref} has already selected the driver.
 % Therefore, ignore |\hypersetup| while loading the package.
@@ -600,12 +597,10 @@
 % \end{macro}
 % \end{macro}
 %
-% \changes{v0.2.0}{2026-09-28}{Fixed \meta{answer/label} option being ignored}
-% \changes{v0.2.0}{2026-09-28}{Added \meta{answer/triangle} option}
+% \changes{v0.2.0}{2026-11-28}{Fixed \meta{answer/label} option being ignored}
+% \changes{v0.2.0}{2026-11-28}{Added \meta{answer/triangle} option}
 % \changes{v0.2.0}{2026-11-28}{Replaced the \meta{title/format/.code} option by
 % \meta{title/format}}
-% \changes{v0.2.0}{2026-11-28}{Replaced the \meta{answer/triangle/.style} option
-% by \meta{answer/triangle}}
 % Global options and their defaults as described in \cref{sec:options}.
 %    \begin{macrocode}
 \keys_define:nn { rebuttal }
@@ -652,7 +647,7 @@
 %    \end{macrocode}
 %
 % \begin{macro}{\@@_define_keys:nn}
-% \changes{v0.2.0}{2026-09-28}{Added \meta{inline} option}
+% \changes{v0.2.0}{2026-11-28}{Added \meta{inline} option}
 % Defines the options of the annotation type |#1| whose default color is |#2|.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_define_keys:nn #1#2
@@ -684,8 +679,6 @@
 % \end{macro}
 %
 % \begin{macro}{\rebuttalanswerlabel}
-% \changes{v0.2.0}{2026-09-28}{Reflect changes of the \meta{answer/label}
-% option}
 % Typesets the current answer label.
 %    \begin{macrocode}
 \NewDocumentCommand \rebuttalanswerlabel { }
@@ -814,8 +807,7 @@
 % \end{macro}
 % \end{macro}
 %
-% \changes{v0.2.0}{2026-09-28}{Place annotation labels inline where margin
-% notes are not available}
+% \changes{v0.2.0}{2026-11-28}{Place labels inline without margins}
 % \begin{macro}{\@@_if_margin_available:TF}
 % Tests whether the annotation label can be placed in the margin. Margin notes
 % are not available in inner mode, within floats, and within boxes such as
@@ -911,10 +903,7 @@
         \stepcounter { rebuttalchanges }
         \group_begin:
 %    \end{macrocode}
-% \changes{v0.2.0}{2026-09-28}{Do not redirect subsequent labels to
-% annotations}
-% \changes{v0.2.0}{2026-10-01}{Do not redirect table of contents entries and
-% bookmarks of annotated headings}
+% \changes{v0.2.0}{2026-11-28}{Do not redirect labels to annotations}
 % The annotation must not become the target of subsequent labels, \eg, of a
 % |\label| following an annotated |\caption|, or of the table of contents
 % entry of an annotated heading. Therefore, the counter is incremented within a
@@ -969,7 +958,7 @@
 % \end{macro}
 %
 % \begin{macro}{\@@_new_annotation:nnnn}
-% \changes{v0.2.0}{2026-09-28}{Support annotations in captions and lists}
+% \changes{v0.2.0}{2026-11-28}{Support annotations in floats and headings}
 % Defines the annotation command |\#1| and its counter. Besides the list of
 % options, the command takes |#2| arguments, which |#3| typesets referring to
 % them as |#2|, |#3|, and so on. |#4| passes these arguments on, \eg,
@@ -1178,7 +1167,6 @@
 % \end{macro}
 %
 % \begin{macro}[int]{\@makecaption}
-% \changes{v0.2.0}{2026-09-28}{Number annotations in captions consistently}
 % Document classes and the \textsf{caption} package typeset a caption repeatedly,
 % \eg, to determine whether it fits into a single line. To number annotations
 % consistently across these passes, the annotation counters are restored at
@@ -1246,9 +1234,8 @@
 % \begin{environment}{rebuttal}
 % The main environment, which defines the remaining ones.
 % \changes{v0.1.1}{2024-11-14}{Fixed incorrect bookmark structure}
-% \changes{v0.2.0}{2026-10-01}{Fixed missing answer bookmarks of rebuttals
-% nested below other bookmarks}
-% \changes{v0.2.0}{2026-10-01}{Fixed bookmark levels if \textsf{bookmark} is
+% \changes{v0.2.0}{2026-11-28}{Fixed missing answer bookmarks}
+% \changes{v0.2.0}{2026-11-28}{Fixed bookmark levels if \textsf{bookmark} is
 % loaded}
 %    \begin{macrocode}
 \NewDocumentEnvironment { rebuttal } { +O { } }
@@ -1271,7 +1258,7 @@
     \par
     \addvspace { \bigskipamount }
 %    \end{macrocode}
-% \changes{v0.2.0}{2026-10-01}{Fixed bookmark levels following a rebuttal}
+% \changes{v0.2.0}{2026-11-28}{Fixed bookmark levels following a rebuttal}
 % Remember the bookmark level to restore it at the end of the environment. The
 % level is not necessarily incremented at the beginning, \eg, if the title is
 % omitted.
@@ -1333,8 +1320,7 @@
         % TODO Add tooltips to comment labels.
         \item [ \therebuttalcomment ]
 %    \end{macrocode}
-% \changes{v0.2.0}{2026-11-28}{Fixed duplicate comment bookmarks of lists
-% within comments}
+% \changes{v0.2.0}{2026-11-28}{Fixed duplicate comment bookmarks}
 % The bookmark of the comment follows its item. Items of lists within the
 % comment add no bookmarks.
 %    \begin{macrocode}
@@ -1355,12 +1341,12 @@
         \@@_shift_bookmark_level:n { -1 }
       }
 %    \end{macrocode}
-% \changes{v0.2.0}{2026-09-28}{Fixed \meta{answer/label/font} option being
+% \changes{v0.2.0}{2026-11-28}{Fixed \meta{answer/label/font} option being
 % ignored}
 % The label of an answer is placed in the left margin. Therefore, the label
 % separation is removed while the label is typeset and restored afterwards.
 %
-% \changes{v0.2.0}{2026-10-01}{Fixed duplicate destinations of answers}
+% \changes{v0.2.0}{2026-11-28}{Fixed duplicate destinations of answers}
 % \textsf{hyperref} names the destination of a bookmark by appending its level to
 % the given name. The name of the answer bookmark must therefore differ from the
 % prefix of the answer counter destinations. Otherwise, both coincide if the
