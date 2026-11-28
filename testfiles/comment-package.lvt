@@ -7,6 +7,9 @@
 \usepackage{verbatim}
 \usepackage{rebuttal}
 
+% Documents and classes may define an answer environment of their own.
+\newenvironment{answer}{\TYPE{Document answer}}{}
+
 \begin{document}
 \START
 
@@ -26,5 +29,21 @@
 \end{comment}
 
 \TYPE{After the verbatim comment}
+
+% Within a rebuttal, the answer environment of the package replaces the one of
+% the document, which is available again afterwards.
+\TEST{Answer environment of the document}{%
+  \begin{rebuttal}
+    \begin{comment}
+      Comment
+    \end{comment}
+    \begin{answer}
+      \TYPE{Rebuttal answer}%
+      Answer
+    \end{answer}
+  \end{rebuttal}
+  \begin{answer}
+  \end{answer}
+}
 
 \END

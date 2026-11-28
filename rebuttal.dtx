@@ -90,7 +90,7 @@
 %</driver>
 % \fi
 %
-% \CheckSum{809}
+% \CheckSum{815}
 %
 % \CharacterTable
 %  {Upper-case    \A\B\C\D\E\F\G\H\I\J\K\L\M\N\O\P\Q\R\S\T\U\V\W\X\Y\Z
@@ -201,8 +201,9 @@
 % Comments are numbered consecutively within each |rebuttal| environment and
 % prefixed by the number of the environment. An |answer| cannot be nested within
 % a |comment|. The |comment| and |answer| environments are defined only within
-% |rebuttal|. Therefore, they do not clash with the |comment| environment
-% provided by packages such as \textsf{comment} or \textsf{verbatim}.
+% |rebuttal|. Therefore, they do not clash with environments of the same names
+% defined elsewhere, such as the |comment| environment of the \textsf{comment}
+% and \textsf{verbatim} packages.
 %
 % If \textsf{hyperref} is loaded, the package adds bookmarks for rebuttals,
 % comments, and answers. Since these are no sectioning units, their bookmarks
@@ -1299,12 +1300,16 @@
     \cs_set:Npn \makelabel ##1
       { \llap { \tl_use:N \l_@@_comment_label_font_tl ##1 } }
 %    \end{macrocode}
+% \changes{v0.2.0}{2026-11-28}{Fixed clash with existing \texttt{answer}
+% environments}
 % The |comment| and |answer| environments are defined only within |rebuttal|.
-% Therefore, they do not clash with |comment| environments provided by other
-% packages.
+% Therefore, they do not clash with |comment| and |answer| environments
+% provided by other packages, classes, or the document.
 %    \begin{macrocode}
     \cs_set_eq:NN \comment \@undefined
     \cs_set_eq:NN \endcomment \@undefined
+    \cs_set_eq:NN \answer \@undefined
+    \cs_set_eq:NN \endanswer \@undefined
     \NewDocumentEnvironment { comment } { }
       {
         \@@_shift_bookmark_level:n { 1 }
