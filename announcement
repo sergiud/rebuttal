@@ -1,2 +1,3 @@
-In this release, package documentation was extended. Additionally, the bookmark
-structure was fixed in cases where a top-level bookmark does not exist.
+This release supports annotations in floats, captions, and titles, makes
+bookmark and tooltip texts configurable, and fixes several options and
+bookmarks. The package now requires LaTeX 2021-11-15 or later.
