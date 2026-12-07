@@ -35,7 +35,15 @@ LaTeX Warning: Marginpar on page 1 moved.
 LaTeX Warning: Marginpar on page 1 moved.
 LaTeX Warning: Marginpar on page 1 moved.
 ============================================================
-TEST 5: Label after caption
+TEST 5: Labels of disabled annotations
+============================================================
+a:disabled: undefined
+d:disabled: undefined
+ch:disabled: undefined
+a:first: defined
+============================================================
+============================================================
+TEST 6: Label after caption
 ============================================================
 fig:caption: 1
 fig:caption: anchor figure.1
@@ -43,7 +51,7 @@ a:caption: 3
 a:caption: anchor rebuttaladdition.3
 ============================================================
 ============================================================
-TEST 6: Section title
+TEST 7: Section title
 ============================================================
 (annotation-references.toc)
 \tf@toc=\write...
@@ -53,7 +61,7 @@ a:section: 4
 Changes: 6
 ============================================================
 ============================================================
-TEST 7: Totals
+TEST 8: Totals
 ============================================================
 Comments: 2
 Changes: 6

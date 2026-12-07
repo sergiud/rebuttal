@@ -14,6 +14,9 @@
 \pagestyle{headings}
 
 \newcommand\showref[1]{\TYPE{#1: \getrefnumber{#1}}}
+\newcommand\showdefined[1]{%
+  \TYPE{#1: \ifcsname r@#1\endcsname defined\else undefined\fi}%
+}
 \newcommand\showanchor[1]{%
   \TYPE{#1: anchor \getrefbykeydefault{#1}{anchor}{}}%
 }
@@ -76,6 +79,21 @@
   \showref{d:first}%
   \showref{ch:first}%
   \showref{a:second}%
+}
+
+% Disabled annotations define no labels, so references to them stay undefined,
+% unlike the reference to an enabled annotation.
+\TEST{Labels of disabled annotations}{%
+  \begingroup
+    \rebuttalset{marked=false}%
+    Text \addition[label=a:disabled]{added}
+    \deletion[label=d:disabled]{deleted}
+    \change[label=ch:disabled]{old}{new}.
+  \endgroup
+  \showdefined{a:disabled}%
+  \showdefined{d:disabled}%
+  \showdefined{ch:disabled}%
+  \showdefined{a:first}%
 }
 
 % The label following an annotated caption refers to the figure rather than to

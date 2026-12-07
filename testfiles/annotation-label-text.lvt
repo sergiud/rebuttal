@@ -1,0 +1,55 @@
+% SPDX-FileCopyrightText: 2026 Sergiu Deitsch
+% SPDX-License-Identifier: LPPL-1.3c+
+
+\input{regression-test}
+
+\documentclass{article}
+% Fonts with the same metrics in all engines.
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{rebuttal}
+
+% Report the characters of every label in the margin instead of placing it.
+% Colors and the table that stacks the parts of a label are omitted, since
+% engines and kernel releases log them differently.
+\makeatletter
+\renewcommand\todo[2][]{%
+  \begingroup
+    \let\color\@gobble
+    \renewenvironment{tabular}[1]{}{}%
+    \setbox\z@=\hbox{#2}%
+    \showboxdepth=\maxdimen
+    \showboxbreadth=\maxdimen
+    \showbox\z@
+  \endgroup
+}
+\makeatother
+
+\begin{document}
+\START
+
+\begin{rebuttal}
+  \begin{comment}
+    \label{c:first}
+    Comment
+  \end{comment}
+  \begin{comment}
+    \label{c:second}
+    Comment
+  \end{comment}
+\end{rebuttal}
+
+% Each type numbers its annotations on its own, and an environment shares the
+% numbers of its command.
+\TEST{Numbers by type}{%
+  Text \addition{added}
+  \begin{changeenv}{old}new\end{changeenv}
+  \change{old}{new}.
+}
+
+\TEST{References in the order given}{%
+  Text \deletion[ref={c:second,c:first}]{deleted}.
+}
+
+\OMIT
+\end{document}
