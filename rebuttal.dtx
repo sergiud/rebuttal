@@ -166,8 +166,36 @@
 %
 % \section{Usage}
 %
-% The following sections provide an overview of the package's functionality for
-% structuring rebuttals and annotating manuscripts.
+% A rebuttal ties the comments of the reviewers, the answers, and the changes to
+% the manuscript together. Label each comment, point each change to the comments
+% it addresses, and refer to the changes from the answers:
+%
+% \begin{verbatim}
+%   \documentclass{article}
+%   \usepackage{rebuttal}
+%   \usepackage{hyperref}
+%   \usepackage{cleveref}
+%
+%   \begin{document}
+%   \begin{rebuttal}[Reviewer 1]
+%     \begin{comment}
+%       \label{c:runtime}
+%       Please report the runtime.
+%     \end{comment}
+%     \begin{answer}
+%       The manuscript reports the runtime now, see \cref{a:runtime}.
+%     \end{answer}
+%   \end{rebuttal}
+%
+%   The method takes
+%   \addition[label=a:runtime,ref=c:runtime]{two seconds per image}.
+%   \end{document}
+% \end{verbatim}
+%
+% The comment is numbered 1.1. The added text is colored, the margin next to it
+% reads \textbf{A1~(1.1)}, and the answer reads ``see addition~1''. The
+% references resolve because the rebuttal and the manuscript are parts of the
+% same document.
 %
 % \subsection{Structuring the Rebuttal}
 %
@@ -181,34 +209,27 @@
 %   The package defines the |rebuttal| environment, which can contain several
 %   blocks that refer to comments by the editor or by specific reviewers along
 %   with the corresponding replies. The environment accepts an optional
-%   \oarg{title} and is expected to contain pairs of |comment| and |answer|
-%   environments.
+%   \oarg{title} and contains |comment| environments, each followed by its
+%   |answer|. A comment may stand without an answer, such as a general remark of
+%   the editor.
 % \end{function}
 %
-% The general layout is as follows:
-%
-% \begin{verbatim}
-%   \begin{rebuttal}[Editor's Comments]
-%     \begin{comment}
-%       % Reviewer's comment
-%     \end{comment}
-%     \begin{answer}
-%       % The reply
-%     \end{answer}
-%   \end{rebuttal}
-% \end{verbatim}
-%
 % Comments are numbered consecutively within each |rebuttal| environment and
-% prefixed by the number of the environment. An |answer| cannot be nested within
+% prefixed by the number of the environment: the second comment of the third
+% |rebuttal| environment is numbered 3.2. An |answer| cannot be nested within
 % a |comment|. The |comment| and |answer| environments are defined only within
 % |rebuttal|. Therefore, they do not clash with environments of the same names
 % defined elsewhere, such as the |comment| environment of the \textsf{comment}
 % and \textsf{verbatim} packages.
 %
-% If \textsf{hyperref} is loaded, the package adds bookmarks for rebuttals,
-% comments, and answers. Since these are no sectioning units, their bookmarks
-% are not limited by the \texttt{tocdepth} counter, which determines the
-% default bookmark depth of \textsf{hyperref}. A bookmark depth given
+% A |rebuttal| environment is always typeset in one column. In a two-column
+% document, it therefore starts and ends with a new page, and the text after it
+% continues in two columns.
+%
+% If \textsf{hyperref} is loaded, the package adds bookmarks for rebuttals with
+% a title, comments, and answers. Since these are not sectioning units, their
+% bookmarks are not limited by the \texttt{tocdepth} counter, which determines
+% the default bookmark depth of \textsf{hyperref}. A bookmark depth given
 % explicitly using the \texttt{bookmarksdepth} option of \textsf{hyperref} or
 % the \texttt{depth} option of \textsf{bookmark} applies to all bookmarks,
 % though.
@@ -229,12 +250,21 @@
 %
 % Each annotation is numbered and labeled in the margin. The optional
 % \meta{label} option assigns a label to the annotation for referencing it, \eg,
-% from within an answer. The \meta{ref} option refers back to the original
-% reviewer comment and may specify multiple labels, \eg,
+% from within an answer. The \meta{ref} option takes the labels of the comments
+% the annotation stems from, which are set using |\label| within the |comment|
+% environments, \eg,
 %
 % \begin{verbatim}
 %   \addition[label=a:new,ref={c:c1,c:c2}]{new text}.
 % \end{verbatim}
+%
+% The margin label starts with the uppercase initial of the annotation type,
+% \textbf{A}, \textbf{D}, or \textbf{C}, followed by the number of the
+% annotation among those of its type. The numbers of the referenced comments
+% follow in parentheses in the order given. If the above addition is the third
+% one in the document and |c:c1| and |c:c2| label comments 1.2 and 2.1, the
+% label reads \textbf{A3~(1.2, 2.1)}. Without \meta{ref}, the label ends with
+% the number.
 %
 % If the references do not fit into a single line in the margin, the
 % \meta{break} option places them below the annotation number.
@@ -274,7 +304,9 @@
 %     \cs{begin}\{deletionenv\}\oarg{options} \meta{text} \cs{end}\{deletionenv\}
 %   \end{syntax}
 %   In addition to the markup commands, the package defines equivalent
-%   environments for annotating multiple paragraphs.
+%   environments for annotating multiple paragraphs. An environment is numbered
+%   and labeled like its command, so a |changeenv| that follows a |\change| is
+%   labeled \textbf{C2}.
 % \end{function}
 %
 % For example:
@@ -305,13 +337,22 @@
 % \begin{verbatim}
 %   \rebuttalset{marked=false}
 % \end{verbatim}
-% This disables annotations in the current group.
+% This disables annotations in the current group, or in the entire document if
+% given in the preamble. Added text and the new text of changes are then
+% typeset as regular text. Deleted text and the old text of changes are
+% omitted. Annotations neither show labels nor define them, so references to
+% them become undefined, and |\rebuttaltotalchanges| counts none of them.
+% Leave the |rebuttal| environments out of this version for that reason.
 %
 % \subsection{Cross-Referencing}
 %
-% Comments, answers, and annotations can be referenced using |\ref| and
-% |\label|. If \textsf{cleveref} is loaded, the package also provides the
-% corresponding names for |\cref| and |\Cref|.
+% Comments and answers are labeled using |\label| and referenced using |\ref|.
+% A reference to an answer yields the number of its comment. Annotations are
+% labeled using their \meta{label} option instead. A reference to an annotation
+% yields its number without the initial of its type, \eg, |3| for the label
+% \textbf{A3}. If \textsf{cleveref} is loaded, |\cref| names the type, as in
+% ``addition~3'', ``deletion~3'', ``change~3'', ``comment~1.2'', or
+% ``answer~1.2'', and |\Cref| capitalizes the name.
 %
 % \begin{function}{\rebuttaltotalcomments,\rebuttaltotalchanges}
 %   \begin{syntax}
@@ -320,7 +361,7 @@
 %   \end{syntax}
 %   The total number of comments and annotations in the document is available
 %   through |\rebuttaltotalcomments| and |\rebuttaltotalchanges|,
-%   respectively. Similar to references, the values are written to the
+%   respectively. Like references, the values are written to the
 %   auxiliary file and therefore require an additional \LaTeX\ run. \LaTeX\
 %   asks for this run if a total has changed.
 % \end{function}
@@ -374,14 +415,16 @@
 %     followed by the comment number. Defaults to |Answer to|.
 %   \item[\texttt{answer/tooltip}=\meta{text}] Tooltip of the answer label.
 %     Requires \textsf{hyperref}. Defaults to |Reply|.
-%   \item[\texttt{reference/font}=\meta{font}] Font of annotation labels in the
-%     margin. Defaults to |\tiny|\allowbreak|\bfseries|.
+%   \item[\texttt{reference/font}=\meta{font}] Font of annotation labels.
+%     Defaults to |\tiny|\allowbreak|\bfseries|.
 %   \item[\texttt{change/from command}=\meta{command}] Command applied to the
-%     old text of a change. Defaults to |\sout|.
+%     old text of a change. Defaults to |\sout| of \textsf{ulem}, which strikes
+%     the text through with a horizontal line.
 %   \item[\texttt{change/from color}=\meta{color}] Color of the old text of a
 %     change. Defaults to |DodgerBlue3!50|.
 %   \item[\texttt{deletion/command}=\meta{command}] Command applied to deleted
-%     text. Defaults to |\xout|.
+%     text. Defaults to |\xout| of \textsf{ulem}, which crosses the text out
+%     with slashes.
 % \end{description}
 %
 % The following options apply to annotations. Passed to |\rebuttalset|, they
@@ -398,7 +441,8 @@
 %     annotation number.
 %   \item[\texttt{inline}] Places the label right after the annotated text
 %     instead of the margin.
-%   \item[\texttt{color}=\meta{color}] Color of the annotation. Defaults to
+%   \item[\texttt{color}=\meta{color}] Color of the annotation as an
+%     \textsf{xcolor} expression, such as |blue!70!black|. Defaults to
 %     |RedViolet| for additions, |Firebrick3| for deletions, and |DodgerBlue3|
 %     for changes.
 %   \item[\texttt{font}=\meta{font}] Font of the annotated text. Defaults to
