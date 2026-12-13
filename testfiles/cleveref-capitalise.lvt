@@ -1,0 +1,27 @@
+% SPDX-FileCopyrightText: 2026 Sergiu Deitsch
+% SPDX-License-Identifier: LPPL-1.3c+
+
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{rebuttal}
+\usepackage[capitalise]{cleveref}
+
+\input{expect-text}
+
+\begin{document}
+\input{reference-targets}
+\START
+
+% The capitalise option capitalizes the names of \cref as it does for the
+% standard counters.
+\TEST{Capitalized names}{%
+  \expecttext{\cref{c:a}}{Comment~1.1}%
+  \expecttext{\cref{an:a}}{Answer~1.1}%
+  \expecttext{\cref{a:a,a:b}}{Additions~1 and~2}%
+  \expecttext{\cref{d:a}}{Deletion~1}%
+  \expecttext{\cref{ch:a}}{Change~1}%
+}
+
+\OMIT
+\end{document}

@@ -1,0 +1,31 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: Comments
+============================================================
+\zcref {c:a} -> comment~1.1: PASSED
+\zcref [S]{c:a} -> Comment~1.1: PASSED
+\zcref {c:a,c:b} -> comments~1.1 and~1.2: PASSED
+============================================================
+============================================================
+TEST 2: Answer named in the preamble
+============================================================
+\zcref {an:a} -> reply~1.1: PASSED
+\zcref [S]{an:a} -> Reply~1.1: PASSED
+============================================================
+============================================================
+TEST 3: Annotations
+============================================================
+\zcref {a:a} -> addition~1: PASSED
+\zcref [S]{a:a,a:b} -> Additions~1 and~2: PASSED
+\zcref {d:a} -> deletion~1: PASSED
+\zcref [S]{ch:a} -> Change~1: PASSED
+============================================================
+============================================================
+TEST 4: Name styles
+============================================================
+\zcref [cap]{c:a} -> Comment~1.1: PASSED
+\zcref [cap]{d:a} -> Deletion~1: PASSED
+\zcref [abbrev]{c:a} -> comment~1.1: PASSED
+\zcref [abbrev]{ch:a} -> change~1: PASSED
+============================================================

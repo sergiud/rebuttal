@@ -1,0 +1,17 @@
+% SPDX-FileCopyrightText: 2026 Sergiu Deitsch
+% SPDX-License-Identifier: LPPL-1.3c+
+
+% Compares the text the reference #1 typesets with the expected text #2. Both
+% are typeset into boxes in the same font, and differing widths reveal a
+% different text, such as a name in another case, a missing name, or the
+% question marks of an undefined reference.
+\newcommand\expecttext[2]{%
+  \setbox0=\hbox{#1}%
+  \setbox2=\hbox{#2}%
+  \ifdim\wd0=\wd2
+    \TYPE{\detokenize{#1} -> \detokenize{#2}: PASSED}%
+  \else
+    \TYPE{\detokenize{#1} -> \detokenize{#2}: FAILED,
+      width \the\wd0, expected \the\wd2}%
+  \fi
+}

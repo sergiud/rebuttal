@@ -1,0 +1,23 @@
+% SPDX-FileCopyrightText: 2026 Sergiu Deitsch
+% SPDX-License-Identifier: LPPL-1.3c+
+
+% Labeled comments, answers, and annotations shared by the tests of the
+% referencing packages. The text that follows refers to them. Annotations are
+% placed inline to keep margin notes out of the log.
+\begin{rebuttal}[Reviewer]
+  \begin{comment}
+    \label{c:a}
+    Comment
+  \end{comment}
+  \begin{answer}
+    \label{an:a}
+    Answer
+  \end{answer}
+  \begin{comment}
+    \label{c:b}
+    Comment
+  \end{comment}
+\end{rebuttal}
+\rebuttalset{addition/inline,deletion/inline,change/inline}%
+Text \addition[label=a:a,ref=c:a]{added} \addition[label=a:b]{added}
+\deletion[label=d:a,ref={c:a,c:b}]{deleted} \change[label=ch:a]{old}{new}.

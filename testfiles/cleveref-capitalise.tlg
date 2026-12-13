@@ -1,0 +1,11 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: Capitalized names
+============================================================
+\cref {c:a} -> Comment~1.1: PASSED
+\cref {an:a} -> Answer~1.1: PASSED
+\cref {a:a,a:b} -> Additions~1 and~2: PASSED
+\cref {d:a} -> Deletion~1: PASSED
+\cref {ch:a} -> Change~1: PASSED
+============================================================

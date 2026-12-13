@@ -1,0 +1,9 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: Varied references
+============================================================
+\zvref {c:a} -> comment~1.1 on page~1: PASSED
+\zvref [S]{an:a} -> Answer~1.1 on page~1: PASSED
+\zvref {a:a} -> addition~1 on page~1: PASSED
+============================================================

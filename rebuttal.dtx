@@ -90,7 +90,7 @@
 %</driver>
 % \fi
 %
-% \CheckSum{817}
+% \CheckSum{842}
 %
 % \CharacterTable
 %  {Upper-case    \A\B\C\D\E\F\G\H\I\J\K\L\M\N\O\P\Q\R\S\T\U\V\W\X\Y\Z
@@ -350,9 +350,30 @@
 % A reference to an answer yields the number of its comment. Annotations are
 % labeled using their \meta{label} option instead. A reference to an annotation
 % yields its number without the initial of its type, \eg, |3| for the label
-% \textbf{A3}. If \textsf{cleveref} is loaded, |\cref| names the type, as in
-% ``addition~3'', ``deletion~3'', ``change~3'', ``comment~1.2'', or
-% ``answer~1.2'', and |\Cref| capitalizes the name.
+% \textbf{A3}.
+%
+% The package names the types of references for the referencing packages
+% \textsf{cleveref} and \textsf{zref-clever}, and thus for \textsf{varioref}
+% combined with \textsf{cleveref} and for \textsf{zref-vario}. |\cref| and
+% |\zcref| yield ``addition~3'', ``deletion~3'', ``change~3'', ``comment~1.2'',
+% or ``answer~1.2'', and |\Cref| and |\zcref[S]| capitalize the name. The names
+% follow the capitalization options of the packages, such as the
+% \texttt{capitalise} option of \textsf{cleveref} and the \texttt{cap} option
+% of \textsf{zref-clever}. The names have no abbreviations, so the
+% \texttt{abbrev} option of \textsf{zref-clever} yields the full names.
+% \textsf{zref-clever} receives the names for English only. |\autoref| of
+% \textsf{hyperref} yields the capitalized names, like the names
+% \textsf{hyperref} provides for floats.
+%
+% Names given in the preamble take precedence. The counters of comments and
+% answers are |rebuttalcomment| and |rebuttalanswer|. Those of annotations are
+% named after their types, such as |rebuttaladdition|. For example:
+%
+% \begin{verbatim}
+%   \crefname{rebuttalcomment}{remark}{remarks}
+%   \zcRefTypeSetup{rebuttalcomment}{name-sg=remark, name-pl=remarks}
+%   \newcommand\rebuttalcommentautorefname{Remark}
+% \end{verbatim}
 %
 % \begin{function}{\rebuttaltotalcomments,\rebuttaltotalchanges}
 %   \begin{syntax}
@@ -787,6 +808,89 @@
 %    \end{macrocode}
 % \end{macro}
 %
+% \subsubsection{Cross-References}
+%
+% \begin{variable}{\g_@@_reference_names_prop}
+% \begin{macro}{\@@_new_reference_name:nnn}
+% Declares the names of references to the counter |#1|, with |#2| the singular
+% and |#3| the plural in lowercase.
+%    \begin{macrocode}
+\prop_new:N \g_@@_reference_names_prop
+\cs_new_protected:Npn \@@_new_reference_name:nnn #1#2#3
+  { \prop_gput:Nnn \g_@@_reference_names_prop {#1} { {#2} {#3} } }
+%    \end{macrocode}
+% \end{macro}
+% \end{variable}
+%
+% \begin{macro}{\@@_set_names:nn}
+% \begin{macro}{\@@_set_names:nnn}
+% \begin{macro}{\@@_set_names:nnnnn}
+% \changes{v0.2.0}{2026-11-28}{Respect reference names given in the preamble}
+% \changes{v0.2.0}{2026-11-28}{Follow the \texttt{capitalise} option of
+% \textsf{cleveref}}
+% \changes{v0.2.0}{2026-11-28}{Added reference names for \textsf{zref-clever}
+% and \cs{autoref}}
+% Passes the names of references to the counter |#1| to the referencing
+% packages, with |#2| and |#3| the singular and the plural in lowercase, and
+% |#4| and |#5| capitalized. The names are defaults, so names the document
+% provides in the preamble take precedence. \textsf{cleveref} therefore
+% receives them as the names of its language, which also follow its
+% \texttt{capitalise} option, and \textsf{zref-clever} as the names of the
+% English language. \textsf{hyperref} receives the capitalized name for
+% |\autoref| like the names it provides for floats.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_set_names:nn #1#2
+  { \@@_set_names:nnn {#1} #2 }
+\cs_new_protected:Npn \@@_set_names:nnn #1#2#3
+  {
+    \use:e
+      {
+        \@@_set_names:nnnnn {#1} {#2} {#3}
+          { \text_titlecase_first:n {#2} }
+          { \text_titlecase_first:n {#3} }
+      }
+  }
+\cs_new_protected:Npn \@@_set_names:nnnnn #1#2#3#4#5
+  {
+    \IfPackageLoadedT { cleveref }
+      {
+        \legacy_if:nTF { @cref@capitalise }
+          { \crefname@preamble {#1} {#4} {#5} }
+          { \crefname@preamble {#1} {#2} {#3} }
+        \Crefname@preamble {#1} {#4} {#5}
+      }
+    \IfPackageLoadedT { zref-clever }
+      {
+        \zcLanguageSetup { english }
+          {
+            type = #1 ,
+            name-sg = #2 ,
+            name-pl = #3 ,
+            Name-sg = #4 ,
+            Name-pl = #5 ,
+          }
+      }
+    \IfPackageLoadedT { hyperref }
+      {
+        \cs_if_exist:cF { #1autorefname }
+          { \cs_gset:cpn { #1autorefname } {#4} }
+      }
+  }
+%    \end{macrocode}
+% The referencing packages may be loaded after this package. Therefore, the
+% names are passed on at the beginning of the document, before
+% \textsf{cleveref} chooses between its names and those of the document.
+%    \begin{macrocode}
+\hook_gput_code:nnn { begindocument / before } { rebuttal }
+  {
+    \prop_map_function:NN \g_@@_reference_names_prop
+      \@@_set_names:nn
+  }
+%    \end{macrocode}
+% \end{macro}
+% \end{macro}
+% \end{macro}
+%
 % \subsubsection{Annotations}
 %
 % \begin{macro}{\@@_reference:n}
@@ -830,10 +934,9 @@
 % \begin{macro}{\@@_references:}
 % \begin{macro}{\@@_reference_link:n}
 % Typesets the references of an annotation to the comments it stems from,
-% separated by commas. The labels are passed on unexpanded since they may
-% contain active characters, such as \textsf{babel} shorthands. Hyperlinks of
-% references are disabled using the |\ref*| command, which is available only if
-% \textsf{hyperref} is loaded.
+% separated by commas. The labels are passed on unexpanded since they may contain active characters, such as \textsf{babel}
+% shorthands. Hyperlinks of references are disabled using the |\ref*| command,
+% which is available only if \textsf{hyperref} is loaded.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_references:
   {
@@ -1018,12 +1121,7 @@
   {
     \newcounter { rebuttal#1 }
     \clist_gput_right:Nn \g_@@_types_clist {#1}
-    \hook_gput_code:nnn { begindocument / before } { rebuttal }
-      {
-        \IfPackageLoadedTF { cleveref }
-          { \crefname { rebuttal#1 } {#1} { #1s } }
-          { }
-      }
+    \@@_new_reference_name:nnn { rebuttal#1 } {#1} { #1s }
 %    \end{macrocode}
 % The annotation command is robust. While typesetting, it annotates the text.
 % When written to a file or a mark, \eg, as part of a caption to the list of
@@ -1482,19 +1580,12 @@
 %    \end{macrocode}
 % \end{environment}
 %
-% Provide the counter names for \textsf{cleveref}.
+% Declare the names of references to comments and answers.
 %    \begin{macrocode}
-\hook_gput_code:nnn { begindocument / before } { rebuttal }
-  {
-    \IfPackageLoadedTF { cleveref }
-      {
-        \crefname { rebuttalcomment } { comment } { comments }
-        \crefname { rebuttalanswer } { answer } { answers }
-        \Crefname { rebuttalcomment } { Comment } { Comments }
-        \Crefname { rebuttalanswer } { Answer } { Answers }
-      }
-      { }
-  }
+\@@_new_reference_name:nnn { rebuttalcomment }
+  { comment } { comments }
+\@@_new_reference_name:nnn { rebuttalanswer }
+  { answer } { answers }
 %    \end{macrocode}
 %
 % \subsubsection{Totals}

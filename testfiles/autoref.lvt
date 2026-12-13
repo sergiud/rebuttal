@@ -1,0 +1,29 @@
+% SPDX-FileCopyrightText: 2026 Sergiu Deitsch
+% SPDX-License-Identifier: LPPL-1.3c+
+
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{rebuttal}
+\usepackage[draft]{hyperref}
+
+% A name given in the preamble takes precedence over the one of the package.
+\newcommand\rebuttalanswerautorefname{Reply}
+
+\input{expect-text}
+
+\begin{document}
+\input{reference-targets}
+\START
+
+% The names are capitalized like those hyperref provides for floats.
+\TEST{Names}{%
+  \expecttext{\autoref{c:a}}{Comment~1.1}%
+  \expecttext{\autoref{an:a}}{Reply~1.1}%
+  \expecttext{\autoref{a:a}}{Addition~1}%
+  \expecttext{\autoref{d:a}}{Deletion~1}%
+  \expecttext{\autoref{ch:a}}{Change~1}%
+}
+
+\OMIT
+\end{document}

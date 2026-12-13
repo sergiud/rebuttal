@@ -1,0 +1,48 @@
+% SPDX-FileCopyrightText: 2026 Sergiu Deitsch
+% SPDX-License-Identifier: LPPL-1.3c+
+
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{rebuttal}
+\usepackage{varioref}
+\usepackage{cleveref}
+
+% A name given in the preamble takes precedence over the one of the package,
+% and cleveref derives the capitalized variant from it.
+\crefname{rebuttalanswer}{reply}{replies}
+
+\input{expect-text}
+
+\begin{document}
+\input{reference-targets}
+\START
+
+\TEST{Comments}{%
+  \expecttext{\cref{c:a}}{comment~1.1}%
+  \expecttext{\Cref{c:a}}{Comment~1.1}%
+  \expecttext{\cref{c:a,c:b}}{comments~1.1 and~1.2}%
+}
+
+\TEST{Answer named in the preamble}{%
+  \expecttext{\cref{an:a}}{reply~1.1}%
+  \expecttext{\Cref{an:a}}{Reply~1.1}%
+}
+
+\TEST{Annotations}{%
+  \expecttext{\cref{a:a}}{addition~1}%
+  \expecttext{\Cref{a:a,a:b}}{Additions~1 and~2}%
+  \expecttext{\cref{d:a}}{deletion~1}%
+  \expecttext{\Cref{ch:a}}{Change~1}%
+}
+
+% With varioref, \vref names the type as well. Within a box that is never
+% shipped out, \vref cannot determine the page it appears on and therefore
+% always names the page of the label.
+\TEST{Varied references}{%
+  \expecttext{\vref{c:a}}{comment~1.1 on page~1}%
+  \expecttext{\Vref{an:a}}{Reply~1.1 on page~1}%
+}
+
+\OMIT
+\end{document}

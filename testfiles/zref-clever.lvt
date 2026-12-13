@@ -1,0 +1,49 @@
+% SPDX-FileCopyrightText: 2026 Sergiu Deitsch
+% SPDX-License-Identifier: LPPL-1.3c+
+
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{rebuttal}
+\usepackage{zref-clever}
+
+% Options of a type given in the preamble take precedence over the names of
+% the package.
+\zcRefTypeSetup{rebuttalanswer}{
+  name-sg = reply, name-pl = replies, Name-sg = Reply, Name-pl = Replies}
+
+\input{expect-text}
+
+\begin{document}
+\input{reference-targets}
+\START
+
+\TEST{Comments}{%
+  \expecttext{\zcref{c:a}}{comment~1.1}%
+  \expecttext{\zcref[S]{c:a}}{Comment~1.1}%
+  \expecttext{\zcref{c:a,c:b}}{comments~1.1 and~1.2}%
+}
+
+\TEST{Answer named in the preamble}{%
+  \expecttext{\zcref{an:a}}{reply~1.1}%
+  \expecttext{\zcref[S]{an:a}}{Reply~1.1}%
+}
+
+\TEST{Annotations}{%
+  \expecttext{\zcref{a:a}}{addition~1}%
+  \expecttext{\zcref[S]{a:a,a:b}}{Additions~1 and~2}%
+  \expecttext{\zcref{d:a}}{deletion~1}%
+  \expecttext{\zcref[S]{ch:a}}{Change~1}%
+}
+
+% The names follow the capitalization of the standard types and fall back to
+% the full names where abbreviations are requested.
+\TEST{Name styles}{%
+  \expecttext{\zcref[cap]{c:a}}{Comment~1.1}%
+  \expecttext{\zcref[cap]{d:a}}{Deletion~1}%
+  \expecttext{\zcref[abbrev]{c:a}}{comment~1.1}%
+  \expecttext{\zcref[abbrev]{ch:a}}{change~1}%
+}
+
+\OMIT
+\end{document}

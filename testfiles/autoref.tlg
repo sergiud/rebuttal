@@ -1,0 +1,11 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: Names
+============================================================
+\autoref {c:a} -> Comment~1.1: PASSED
+\autoref {an:a} -> Reply~1.1: PASSED
+\autoref {a:a} -> Addition~1: PASSED
+\autoref {d:a} -> Deletion~1: PASSED
+\autoref {ch:a} -> Change~1: PASSED
+============================================================
