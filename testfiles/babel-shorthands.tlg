@@ -8,3 +8,8 @@ LaTeX Font Info:    External font `cmex10' loaded for size
 Reference: c:un
 Reference: c:deux
 ============================================================
+============================================================
+TEST 2: Shorthand in recorded labels
+============================================================
+\addition [inline,ref=c:trois]{ajout} -> ajout\hspace {.25em}{\tiny \bfseries \begin {tabular}{@{}c@{}}A2\enspace \normalfont (1.1)\end {tabular}}: PASSED
+============================================================

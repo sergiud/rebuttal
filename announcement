@@ -1,4 +1,4 @@
 This release supports annotations in floats, captions, and titles, makes
 bookmark and tooltip texts configurable, names references for zref-clever,
 zref-vario, and \autoref, and fixes several options and bookmarks. The package
-now requires LaTeX 2021-11-15 or later.
+now requires LaTeX 2023-06-01 or later.

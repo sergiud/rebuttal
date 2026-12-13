@@ -19,7 +19,7 @@
 %<*driver>
 \ProvidesExplFile{rebuttal.dtx}
 %</driver>
-%<package>\NeedsTeXFormat{LaTeX2e}[2021-11-15]
+%<package>\NeedsTeXFormat{LaTeX2e}[2023-06-01]
 %<package>\ProvidesExplPackage{rebuttal}
 %<*driver|package>
   {2026-11-28}{0.2.0}{Markup for rebuttal letters}
@@ -90,7 +90,7 @@
 %</driver>
 % \fi
 %
-% \CheckSum{842}
+% \CheckSum{874}
 %
 % \CharacterTable
 %  {Upper-case    \A\B\C\D\E\F\G\H\I\J\K\L\M\N\O\P\Q\R\S\T\U\V\W\X\Y\Z
@@ -162,7 +162,7 @@
 %
 % The \textsf{rebuttal} package provides markup that helps authors produce the
 % above content consistently. It requires a \LaTeX\ kernel released on
-% 2021-11-15 or later.
+% 2023-06-01 or later.
 %
 % \section{Usage}
 %
@@ -350,7 +350,9 @@
 % A reference to an answer yields the number of its comment. Annotations are
 % labeled using their \meta{label} option instead. A reference to an annotation
 % yields its number without the initial of its type, \eg, |3| for the label
-% \textbf{A3}.
+% \textbf{A3}. Annotation labels list the numbers of the comments even if a
+% label format, such as one set using |\labelformat| of \textsf{varioref}, adds
+% a name to the references of comments.
 %
 % The package names the types of references for the referencing packages
 % \textsf{cleveref} and \textsf{zref-clever}, and thus for \textsf{varioref}
@@ -505,7 +507,7 @@
 %    \end{macrocode}
 %
 % \changes{v0.2.0}{2026-11-28}{Rewritten using \textsf{expl3}}
-% \changes{v0.2.0}{2026-11-28}{Require \LaTeX\ 2021-11-15}
+% \changes{v0.2.0}{2026-11-28}{Require \LaTeX\ 2023-06-01}
 % \changes{v0.2.0}{2026-11-28}{Dropped unneeded dependencies}
 % Package dependencies.
 %    \begin{macrocode}
@@ -891,6 +893,40 @@
 % \end{macro}
 % \end{macro}
 %
+% \begin{variable}{\l_@@_numbered_label_tl}
+% The text of a label set by the current comment or answer, empty outside of
+% them.
+%    \begin{macrocode}
+\tl_new:N \l_@@_numbered_label_tl
+%    \end{macrocode}
+% \end{variable}
+%
+% The text of a label may contain a name added by the label format of the
+% counter, \eg, using |\labelformat| of \textsf{varioref}. Annotation labels
+% refer to comments by their numbers. Therefore, each label of a comment or an
+% answer additionally records the number of the comment in the auxiliary file.
+% Labels following another counter within a comment change the text of the
+% label and record nothing. Like |\newlabel|, the number is stored under the
+% expansion of the label, so that it is found as |\ref| finds the label.
+%    \begin{macrocode}
+\hook_gput_code_with_args:nnn { label } { rebuttal }
+  {
+    \bool_lazy_and:nnT
+      { ! \tl_if_empty_p:N \l_@@_numbered_label_tl }
+      { \tl_if_eq_p:NN \l_@@_numbered_label_tl \@currentlabel }
+      {
+        \legacy_if:nT { @filesw }
+          {
+            \iow_shipout:Ne \@auxout
+              {
+                \exp_not:N \@newl@bel { rebuttal@number }
+                  { \exp_not:n {#1} } { \therebuttalcomment }
+              }
+          }
+      }
+  }
+%    \end{macrocode}
+%
 % \subsubsection{Annotations}
 %
 % \begin{macro}{\@@_reference:n}
@@ -933,8 +969,15 @@
 %
 % \begin{macro}{\@@_references:}
 % \begin{macro}{\@@_reference_link:n}
+% \begin{macro}{\@@_reference_number:nn}
+% \changes{v0.2.0}{2026-11-28}{List the numbers of comments in annotation labels
+% regardless of label formats}
 % Typesets the references of an annotation to the comments it stems from,
-% separated by commas. The labels are passed on unexpanded since they may contain active characters, such as \textsf{babel}
+% separated by commas. A reference typesets the number of the comment recorded
+% by its label, which links to the comment unless hyperlinks are disabled or
+% \textsf{hyperref} is not loaded. Labels without a recorded number, such as
+% undefined ones, are referenced using |\ref| instead. The labels are passed on
+% unexpanded since they may contain active characters, such as \textsf{babel}
 % shorthands. Hyperlinks of references are disabled using the |\ref*| command,
 % which is available only if \textsf{hyperref} is loaded.
 %    \begin{macrocode}
@@ -950,13 +993,29 @@
   }
 \cs_new_protected:Npn \@@_reference_link:n #1
   {
-    \bool_lazy_and:nnTF
-      { \cs_if_exist_p:N \NoHyper }
+    \cs_if_exist:cTF { rebuttal@number@ #1 }
+      {
+        \exp_args:Nnv \@@_reference_number:nn {#1}
+          { rebuttal@number@ #1 }
+      }
+      {
+        \bool_lazy_and:nnTF
+          { \cs_if_exist_p:N \NoHyper }
+          { \l_@@_no_hyperlinks_bool }
+          { \ref* {#1} }
+          { \ref {#1} }
+      }
+  }
+\cs_new_protected:Npn \@@_reference_number:nn #1#2
+  {
+    \bool_lazy_or:nnTF
+      { ! \cs_if_exist_p:N \NoHyper }
       { \l_@@_no_hyperlinks_bool }
-      { \ref* {#1} }
-      { \ref {#1} }
+      {#2}
+      { \hyperref [#1] {#2} }
   }
 %    \end{macrocode}
+% \end{macro}
 % \end{macro}
 % \end{macro}
 %
@@ -1469,6 +1528,7 @@
         \cs_set_eq:NN \endanswer \@undefined
         \stepcounter { rebuttalcomments }
         \refstepcounter { rebuttalcomment }
+        \tl_set_eq:NN \l_@@_numbered_label_tl \@currentlabel
         % TODO Add tooltips to comment labels.
         \item [ \therebuttalcomment ]
 %    \end{macrocode}
@@ -1551,6 +1611,7 @@
         \group_begin:
         \dim_set_eq:NN \labelsep \l_@@_label_sep_dim
         \refstepcounter { rebuttalanswer }
+        \tl_set_eq:NN \l_@@_numbered_label_tl \@currentlabel
       }
       {
         \group_end:

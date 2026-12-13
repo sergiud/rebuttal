@@ -1,0 +1,59 @@
+% SPDX-FileCopyrightText: 2026 Sergiu Deitsch
+% SPDX-License-Identifier: LPPL-1.3c+
+
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{rebuttal}
+\usepackage{varioref}
+\usepackage{refcount}
+
+% The label format adds the name to the references of comments and additions.
+\labelformat{rebuttalcomment}{comment~#1}
+\labelformat{rebuttaladdition}{addition~#1}
+
+% A label given by a macro, which \label and \ref expand.
+\newcommand\labelname{c:macro}
+
+\input{expect-text}
+
+\begin{document}
+\input{reference-targets}
+\begin{rebuttal}
+  \begin{comment}
+    \label{\labelname}
+    Comment
+  \end{comment}
+\end{rebuttal}
+\START
+
+% \vref within a box that is never shipped out cannot determine the page it
+% appears on and therefore always names the page of the label. It also starts
+% with a space, which is removed only after text.
+\TEST{Formatted references}{%
+  \expecttext{\ref{c:a}}{comment~1.1}%
+  \expecttext{\Ref{c:a}}{Comment~1.1}%
+  \expecttext{\ref{an:a}}{1.1}%
+  \expecttext{\ref{a:a}}{addition~1}%
+  \expecttext{\vref{c:a}}{\ comment~1.1 on page~1}%
+  \expecttext{\Vref{a:a}}{\ Addition~1 on page~1}%
+}
+
+% The label of an annotation lists the bare numbers of the comments regardless
+% of their label format.
+\TEST{Annotation label}{%
+  \expecttext{\addition[inline,ref={c:a,c:b}]{x}}
+    {x\hspace{.25em}{\tiny\bfseries
+      \begin{tabular}{@{}c@{}}A3\enspace\normalfont(1.1,\,1.2)\end{tabular}}}%
+}
+
+% The number of a comment whose label is given by a macro is found under the
+% expansion of the label.
+\TEST{Annotation label of a macro label}{%
+  \expecttext{\addition[inline,ref=\labelname]{x}}
+    {x\hspace{.25em}{\tiny\bfseries
+      \begin{tabular}{@{}c@{}}A4\enspace\normalfont(2.1)\end{tabular}}}%
+}
+
+\OMIT
+\end{document}

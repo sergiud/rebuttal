@@ -22,6 +22,9 @@
 }
 
 \begin{document}
+% Before any counter is stepped, the label text is empty, as it is outside of
+% comments, so the label records no number.
+\label{doc:start}
 \START
 
 \TEST{Names for cleveref}{%
@@ -122,6 +125,22 @@
   \TYPE{Changes: \arabic{rebuttalchanges}}%
 }
 
+% Annotation labels link the recorded numbers of comments and answers to their
+% labels unless hyperlinks are disabled. Other labels are referenced as usual,
+% including the one at the start of the document and the one of an item within
+% a comment at the end of the document.
+\TEST{Links of annotation labels}{%
+  \begingroup
+    \renewcommand\hyperref[2][]{\TYPE{Link to #1: #2}}%
+    \renewcommand\ref[1]{\TYPE{Reference: #1}}%
+    \setbox0=\hbox{%
+      \addition[inline,ref={c:first,an:first,fig:caption,doc:start,c:item}]{x}%
+    }%
+    \rebuttalset{no hyperlinks}%
+    \setbox0=\hbox{\addition[inline,ref=c:first]{x}}%
+  \endgroup
+}
+
 % The totals are read from the auxiliary file of the previous run.
 \TEST{Totals}{%
   \TYPE{Comments: \rebuttaltotalcomments}%
@@ -131,4 +150,11 @@
 % Unlike \END, \end{document} writes the totals to the auxiliary file. Its
 % messages differ between engines and are therefore omitted.
 \OMIT
+\begin{rebuttal}
+  \begin{comment}
+    \begin{enumerate}
+      \item\label{c:item} Item
+    \end{enumerate}
+  \end{comment}
+\end{rebuttal}
 \end{document}

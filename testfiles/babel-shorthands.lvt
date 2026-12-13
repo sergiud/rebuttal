@@ -7,7 +7,15 @@
 \usepackage[french]{babel}
 \usepackage{rebuttal}
 
+\input{expect-text}
+
 \begin{document}
+\begin{rebuttal}
+  \begin{comment}
+    \label{c:trois}
+    Commentaire
+  \end{comment}
+\end{rebuttal}
 \START
 
 % French makes the colon an active shorthand. Labels containing it must reach
@@ -19,4 +27,19 @@
   \endgroup
 }
 
-\END
+% The number recorded by a label containing the shorthand is found as well, so
+% the label is not passed to \ref.
+\TEST{Shorthand in recorded labels}{%
+  \begingroup
+    \renewcommand\ref[1]{\TYPE{Reference: \detokenize{#1}}}%
+    \expecttext{\addition[inline,ref=c:trois]{ajout}}
+      {ajout\hspace{.25em}{\tiny\bfseries
+        \begin{tabular}{@{}c@{}}A2\enspace\normalfont(1.1)\end{tabular}}}%
+  \endgroup
+}
+
+% Unlike \END, \end{document} ships out the page and thus writes the labels to
+% the auxiliary file. Its messages differ between engines and are therefore
+% omitted.
+\OMIT
+\end{document}

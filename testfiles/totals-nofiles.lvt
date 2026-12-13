@@ -14,11 +14,12 @@
 \begin{document}
 \START
 
-% Without auxiliary files, the totals are written nowhere. In particular, they
-% must not appear in the log.
-\TEST{Totals without auxiliary files}{%
+% Without auxiliary files, neither the totals nor the numbers of labels of
+% comments are written. In particular, they must not appear in the log.
+\TEST{Totals and label numbers without auxiliary files}{%
   \begin{rebuttal}
     \begin{comment}
+      \label{c:nofiles}
       Comment
     \end{comment}
   \end{rebuttal}

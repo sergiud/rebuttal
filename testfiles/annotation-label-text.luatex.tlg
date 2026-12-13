@@ -46,13 +46,11 @@ TEST 2: References in the order given
 .\T1/lmr/m/n/5 1
 .\T1/lmr/m/n/5 .
 .\T1/lmr/m/n/5 2
-.\hbox(0.0+0.0)x0.0, direction TLT
 .\T1/lmr/m/n/5 ,
 .\kern1.1343
 .\T1/lmr/m/n/5 1
 .\T1/lmr/m/n/5 .
 .\T1/lmr/m/n/5 1
-.\hbox(0.0+0.0)x0.0, direction TLT
 .\T1/lmr/m/n/5 )
 ! OK.
 \\todo ...\showboxbreadth =\maxdimen \showbox \z@ 

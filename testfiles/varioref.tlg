@@ -1,0 +1,22 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: Formatted references
+============================================================
+\ref {c:a} -> comment~1.1: PASSED
+\Ref {c:a} -> Comment~1.1: PASSED
+\ref {an:a} -> 1.1: PASSED
+\ref {a:a} -> addition~1: PASSED
+\vref {c:a} -> \ comment~1.1 on page~1: PASSED
+\Vref {a:a} -> \ Addition~1 on page~1: PASSED
+============================================================
+============================================================
+TEST 2: Annotation label
+============================================================
+\addition [inline,ref={c:a,c:b}]{x} -> x\hspace {.25em}{\tiny \bfseries \begin {tabular}{@{}c@{}}A3\enspace \normalfont (1.1,\,1.2)\end {tabular}}: PASSED
+============================================================
+============================================================
+TEST 3: Annotation label of a macro label
+============================================================
+\addition [inline,ref=\labelname ]{x} -> x\hspace {.25em}{\tiny \bfseries \begin {tabular}{@{}c@{}}A4\enspace \normalfont (2.1)\end {tabular}}: PASSED
+============================================================
