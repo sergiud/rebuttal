@@ -12,20 +12,12 @@
       - build/distrib/ctan/rebuttal/
   needs: []
 
-compile:texlive2022:
-  image: sergiud/texlive:2022
-  <<: *compile_definition
-
-compile:texlive2023:
-  image: sergiud/texlive:2023
-  <<: *compile_definition
-
-compile:texlive2024:
-  image: sergiud/texlive:2024
-  <<: *compile_definition
-
 compile:texlive2025:
   image: sergiud/texlive:2025
+  <<: *compile_definition
+
+compile:texlive2026:
+  image: sergiud/texlive:2026
   <<: *compile_definition
 
 reuse:

@@ -14,9 +14,7 @@ jobs:
       fail-fast: true
       matrix:
         texlive:
-          - TL2022-historic
-          - TL2023-historic
-          - TL2024-historic
+          - TL2025-historic
           - latest
 
     steps:
